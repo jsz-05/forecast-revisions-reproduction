@@ -18,7 +18,7 @@ Recomputed summaries and the verification report appear in `results/`. Tables an
 
 ## Run the models
 
-The experiments used CPU inference on macOS with Python 3.12. Separate environments are needed for Chronos, Moirai-1.1, and Moirai-2. The lock files record the versions used. See [RERUN.md](RERUN.md) for downloads and the complete command. No model training is required.
+The experiments used CPU inference on macOS with Python 3.12. Separate environments are needed for Chronos, Moirai-1.1, and Moirai-2. The lock files record the versions used. See `RERUN.md` for downloads and the complete command. No model training is required.
 
 The Moirai-2 input-orientation example can be run without benchmark data or weights in the Moirai-2 environment:
 
@@ -30,7 +30,7 @@ The original array imputer produces eight zeros. The corrected orientation produ
 
 ## Data and experiment scope
 
-The original evaluation uses six ETFs and fourteen ETT channels. The exploratory extension adds 24 Beijing air-quality series, with 1,667 complete windows from 237 dates. [EXPERIMENTS.md](EXPERIMENTS.md) defines the splits, metrics, comparisons, and seeds. All favorable and unfavorable comparisons are retained, including the short-context scoring-floor sensitivity.
+The original evaluation uses six ETFs and fourteen ETT channels. The exploratory extension adds 24 Beijing air-quality series, with 1,667 complete windows from 237 dates. `EXPERIMENTS.md` defines the splits, metrics, comparisons, and seeds. All favorable and unfavorable comparisons are retained, including the short-context scoring-floor sensitivity.
 
 The code downloads the public ETT and Beijing archives and checks their hashes. Financial data are downloaded separately from Yahoo Finance. Historical adjusted prices can change, so a fresh download is a new-data rerun and may not reproduce the archived financial numbers. Exact input-level financial reproduction requires the November 13, 2026 archive identified in `provenance/etf_source_manifest.json`, which is not redistributed here. The bundled case scores reproduce the reported financial summaries without that archive.
 
