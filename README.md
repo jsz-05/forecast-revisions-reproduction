@@ -36,4 +36,4 @@ The code downloads the public ETT and Beijing archives and checks their hashes. 
 
 ## Provenance
 
-ETT comes from the [dataset authors](https://github.com/zhouhaoyi/ETDataset), under CC BY-ND 4.0. Its license is in `provenance/ETT_LICENSE.txt`. Beijing Multi-Site Air Quality is Chen, S. (2017), [UCI DOI 10.24432/C5RK5G](https://doi.org/10.24432/C5RK5G), under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Source hashes and exclusions are recorded in `provenance/air_quality_manifest.json`. Model identifiers, revisions, and file hashes are in the two asset manifests. Third-party data and models retain their source terms.
+ETT comes from the dataset authors (ETDataset), under CC BY-ND 4.0. Its license is in `provenance/ETT_LICENSE.txt`. Beijing Multi-Site Air Quality is Chen, S. (2017), UCI DOI 10.24432/C5RK5G, under CC BY 4.0. Source hashes and exclusions are recorded in `provenance/air_quality_manifest.json`. Model identifiers, revisions, and file hashes are in the two asset manifests. Third-party data and models retain their source terms.
