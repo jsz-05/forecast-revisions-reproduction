@@ -1,0 +1,8 @@
+{
+  "repeat_error": 0.0,
+  "batch_error": 0.0,
+  "affine_error": 21.81209945678711,
+  "public_api": "Moirai2Forecast.predict; actual tail imputation audited separately",
+  "patch_size": 16,
+  "interface": "array"
+}

@@ -1,0 +1,30 @@
+{
+  "array_api_imputed_tail": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "gluonts_imputed_tail": [
+    127.5,
+    127.99610900878906,
+    128.48837280273438,
+    128.97683715820312,
+    129.46153259277344,
+    129.94253540039062,
+    130.4198455810547,
+    130.89353942871094
+  ],
+  "toy_history": "0 through255, followed by8NaNs",
+  "create_predictor_vs_transform_forward_max_error": 0.0,
+  "development_rows": [
+    912,
+    3022,
+    4674
+  ],
+  "passed": true
+}

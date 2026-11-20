@@ -1,0 +1,9 @@
+{
+  "repository": "Salesforce/moirai-2.0-R-small",
+  "revision": "30f43ff08c8494f4943ae1521e9d4e94a0fbb389",
+  "files": {
+    "config.json": "6b74b03c8ec199fabc352c0203465958142ca468183da68549652734836f853d",
+    "model.safetensors": "fb5652a3db8ea572606221b7cb1e77bb8962b168e4d4cc752cf31ceb04074669",
+    "README.md": "f6dbd74f440ef637ba986147717c2ddf38979b3fba3c35ed6768939822aec73a"
+  }
+}

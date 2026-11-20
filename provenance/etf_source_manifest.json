@@ -1,0 +1,90 @@
+{
+  "source": "Yahoo Finance chart endpoint, public unauthenticated daily data",
+  "retrieved_utc": "2026-11-13T03:10:13.287846+00:00",
+  "requested_start": "2006-01-01",
+  "requested_end_exclusive": "2026-11-01",
+  "target": "Origin-relative vendor dividend/split-adjusted wealth ratios",
+  "raw_files": [
+    {
+      "symbol": "SPY",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 83,
+      "splits": {},
+      "sha256": "09f2f1807f3a2094d84d71ba335c6617bb3446279fa842aa13e467c087b78fad"
+    },
+    {
+      "symbol": "IWM",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 83,
+      "splits": {},
+      "sha256": "9df6af6ecc592fe685283a2bc96008b1ead7f448da96719741f20145df17d6e3"
+    },
+    {
+      "symbol": "QQQ",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 86,
+      "splits": {},
+      "sha256": "09cd6fb3cbf968527f03255270fb98f749bbe773b09ae0195bf3cf9a9b4a8743"
+    },
+    {
+      "symbol": "EFA",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 40,
+      "splits": {},
+      "sha256": "d5dc3ef491bcf08e574c375ec5edb2ad7416cf8de0490b8fe0e9ba0cb935d596"
+    },
+    {
+      "symbol": "EEM",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 43,
+      "splits": {
+        "1216906200": {
+          "date": 1216906200,
+          "numerator": 3.0,
+          "denominator": 1.0,
+          "splitRatio": "3:1"
+        }
+      },
+      "sha256": "4bbb663009bd86f6bcfdd12c1a7ac88f83633c67b08a979e17ae303d44705638"
+    },
+    {
+      "symbol": "XLF",
+      "rows": 5240,
+      "start": "2006-01-03",
+      "end": "2026-10-30",
+      "removed_dates": [],
+      "timezone": "America/New_York",
+      "dividends": 83,
+      "splits": {
+        "1474291800": {
+          "date": 1474291800,
+          "numerator": 1231.0,
+          "denominator": 1000.0,
+          "splitRatio": "1231:1000"
+        }
+      },
+      "sha256": "942438808622be00666056bcff38a2b276abcc240000b8864653ce4f34dffcbe"
+    }
+  ],
+  "panel_sha256": "aae7c5f8aeff9ec0d250a3da2c0bd6679e24dbdb3fa94e6a837df39927f9e427"
+}

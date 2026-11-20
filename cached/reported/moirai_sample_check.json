@@ -1,0 +1,13 @@
+{
+  "rows": [
+    912,
+    3022,
+    4674
+  ],
+  "draws": 100000,
+  "maximum_cdf_error": 0.003310000000000035,
+  "max_error_over_six_se_tolerance": 0.4074515436985362,
+  "passed": true,
+  "sampler": "unmodified vendor AffineTransformed(Mixture) scalar law",
+  "contexts": "development rows with8missing slots, official zero dummy and mask"
+}

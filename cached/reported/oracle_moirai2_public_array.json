@@ -1,0 +1,11 @@
+{
+  "contexts": 512,
+  "oracle_expected_pinball": 0.9999185923552085,
+  "anchor_expected_pinball": 1.0448272938436802,
+  "native_expected_pinball": 20.367614720291282,
+  "native_minus_anchor": 19.3227874264476,
+  "ci95": [
+    18.475773926679903,
+    20.1826658976953
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "development_rows": [
+    912,
+    913,
+    914,
+    915,
+    3022,
+    3023,
+    3024,
+    3025,
+    4674,
+    4675,
+    4676,
+    4677
+  ],
+  "fully_observed_max_change": 0.0,
+  "native_affine_error": 18.399689480490903,
+  "neutral_affine_error": 2.3657348287908775e-05,
+  "native_terminal_drift": 8.42835961161904,
+  "neutral_terminal_drift": 4.967354878827682,
+  "intervention": "unobserved normalized coordinates set to zero at in_proj, including automatic left padding",
+  "chronology": "Mechanistic follow-up after held-out native forecasts and placeholder-control results. No fitting or threshold selection."
+}

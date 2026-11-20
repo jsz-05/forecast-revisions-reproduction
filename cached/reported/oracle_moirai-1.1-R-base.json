@@ -1,0 +1,21 @@
+{
+  "model": "moirai-1.1-R-base",
+  "contexts": 512,
+  "oracle_quantiles": [
+    94.8737937378216,
+    100.0,
+    105.1262062621784
+  ],
+  "oracle_expected_pinball": 0.9999185923552085,
+  "anchor_expected_pinball": 1.0344794106003903,
+  "native_expected_pinball": 3.5690945861416177,
+  "native_minus_anchor": 2.5346151755412274,
+  "ci95": [
+    2.2033655058448303,
+    2.911716206109247
+  ],
+  "anchor_regret": 0.03456081824518176,
+  "native_regret": 2.569175993786409,
+  "law": "independent standard-normal increments, current state100, terminal h16, known noninformative pause8",
+  "new_information": 0
+}

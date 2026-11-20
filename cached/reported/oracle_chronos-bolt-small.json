@@ -1,0 +1,21 @@
+{
+  "model": "chronos-bolt-small",
+  "contexts": 512,
+  "oracle_quantiles": [
+    94.8737937378216,
+    100.0,
+    105.1262062621784
+  ],
+  "oracle_expected_pinball": 0.9999185923552085,
+  "anchor_expected_pinball": 1.0595989771750076,
+  "native_expected_pinball": 1.1111074526675757,
+  "native_minus_anchor": 0.051508475492568095,
+  "ci95": [
+    0.040038928153475456,
+    0.06377885323867205
+  ],
+  "anchor_regret": 0.05968038481979909,
+  "native_regret": 0.11118886031236719,
+  "law": "independent standard-normal increments, current state100, terminal h16, known noninformative pause8",
+  "new_information": 0
+}

@@ -1,0 +1,45 @@
+{
+  "models": [
+    {
+      "repository": "amazon/chronos-bolt-small",
+      "revision": "772f3d25d38aec6d914c8949dab4462e2d46f5d8",
+      "files": {
+        "model.safetensors": "06a6a19bbe74bc10a9cd193bd4bf2bf638ae07f7e0d51653ae7ab8ea968a21dd",
+        "config.json": "9ca0ebbe049ccebacb0546361e8aa728f0cf104cd18d1838d78d296aa317bd21",
+        "README.md": "e7a41f030a7250d67a01200512dd9fb8619d3c708f9e68ef18bc620521979219"
+      }
+    },
+    {
+      "repository": "amazon/chronos-2",
+      "revision": "29ec3766d36d6f73f0696f85560a422f50e8498c",
+      "files": {
+        "model.safetensors": "ddcda3c7508bf2528087723e98a20707cc04b7f370ae275a9fd88078ddba4f42",
+        "config.json": "ef1143bfdc9c0376d9a056eefca46cb4b1ec3d0ffacd541ff56feb40fb708031",
+        "README.md": "c7b29bc88f5bc3ebc6e7213b6353be80090d671fefa4aa74ed20498838c16558"
+      }
+    },
+    {
+      "repository": "Salesforce/moirai-1.1-R-base",
+      "revision": "a0358780de4cdd7ac7963b12ae9985d225d55026",
+      "files": {
+        "model.safetensors": "a533dc23e2981c558ec030d49260053b9e93d87d3deb8bf22cb158118ba29b0e",
+        "config.json": "4108d6cf5cb2ab27365fab7a1f348f5e908d78e59e8341d79d62070ab9328efc",
+        "README.md": "f72a34e66db0a2a77a121801325bf5315a3cd8ea3e6d4990f30e7f00e378a2c1"
+      }
+    }
+  ],
+  "data": [
+    {
+      "file": "ETTh1.csv",
+      "url": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh1.csv",
+      "bytes": 2589657,
+      "sha256": "f18de3ad269cef59bb07b5438d79bb3042d3be49bdeecf01c1cd6d29695ee066"
+    },
+    {
+      "file": "ETTh2.csv",
+      "url": "https://raw.githubusercontent.com/zhouhaoyi/ETDataset/main/ETT-small/ETTh2.csv",
+      "bytes": 2417960,
+      "sha256": "a3dc2c597b9218c7ce1cd55eb77b283fd459a1d09d753063f944967dd6b9218b"
+    }
+  ]
+}

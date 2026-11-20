@@ -1,0 +1,258 @@
+{
+  "source": "https://archive.ics.uci.edu/dataset/501/beijing",
+  "download_url": "https://archive.ics.uci.edu/static/public/501/beijing%2Bmulti%2Bsite%2Bair%2Bquality%2Bdata.zip",
+  "citation": "Chen, S. (2017). Beijing Multi-Site Air Quality. UCI. doi:10.24432/C5RK5G.",
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "archive_sha256": "b04da438b2f331ac0ffd45aebdfec0d20d2367feb5f6948c4b1f7ce1191e33c4",
+  "files": [
+    {
+      "file": "PRSA_Data_Aotizhongxin_20130301-20170228.csv",
+      "sha256": "a94fbcfc71708b6ffdc033360163d91efb7f675e496f6b5860929aa96b96351b"
+    },
+    {
+      "file": "PRSA_Data_Changping_20130301-20170228.csv",
+      "sha256": "a2e21402a6d95fb7043f87959e6e3dcbecb957aac356a6f8028a85b047c772e7"
+    },
+    {
+      "file": "PRSA_Data_Dingling_20130301-20170228.csv",
+      "sha256": "3d8dff81f18a80d9f455876a785642bffe1e9b9924ec1e6b7ce8cca790432eeb"
+    },
+    {
+      "file": "PRSA_Data_Dongsi_20130301-20170228.csv",
+      "sha256": "9c0020214425e5ee2a64d42f97a1f632e1d8f6b53ad50edd85a686cc7999f27e"
+    },
+    {
+      "file": "PRSA_Data_Guanyuan_20130301-20170228.csv",
+      "sha256": "59390fee3b032597b387491f5230e7edb90a8558e30217ebd6d9befbe669fbf9"
+    },
+    {
+      "file": "PRSA_Data_Gucheng_20130301-20170228.csv",
+      "sha256": "10ae48801ea55869fee56a48b885fb1127859c130551888d71673f34216ba951"
+    },
+    {
+      "file": "PRSA_Data_Huairou_20130301-20170228.csv",
+      "sha256": "812dcbe848b3ba2c2d25731064797bff803c46eb0c602156a1fa044df136dc26"
+    },
+    {
+      "file": "PRSA_Data_Nongzhanguan_20130301-20170228.csv",
+      "sha256": "572cf87b65ef543cd55d3a711b28474def224a46b0ec3fc8add8aaf13b67a487"
+    },
+    {
+      "file": "PRSA_Data_Shunyi_20130301-20170228.csv",
+      "sha256": "520b59e4ead3b0cfe7f1ed673e30275de8441e999db6f413d5172d2277b8c15a"
+    },
+    {
+      "file": "PRSA_Data_Tiantan_20130301-20170228.csv",
+      "sha256": "0743e34799cf1ee36195b73321b91baa5625276532e7263c588f68cdef3b4daa"
+    },
+    {
+      "file": "PRSA_Data_Wanliu_20130301-20170228.csv",
+      "sha256": "0b1a6d754a07f0def2f55434ddfa3870dcd0063b7f766a6f66b6c11bb05a377a"
+    },
+    {
+      "file": "PRSA_Data_Wanshouxigong_20130301-20170228.csv",
+      "sha256": "ab1d6a356d6997a45f6d657ad47de1e05a4a08d4a7015b38a329a90665ab74d0"
+    }
+  ],
+  "contexts": 256,
+  "future_buffer": 64,
+  "cases": 1667,
+  "series": 24,
+  "dates": 237,
+  "exclusions": [
+    {
+      "series": "Aotizhongxin_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 291,
+      "missing_target": 27,
+      "retained": 46
+    },
+    {
+      "series": "Aotizhongxin_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 260,
+      "missing_target": 23,
+      "retained": 81
+    },
+    {
+      "series": "Changping_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 307,
+      "missing_target": 20,
+      "retained": 37
+    },
+    {
+      "series": "Changping_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 279,
+      "missing_target": 20,
+      "retained": 65
+    },
+    {
+      "series": "Dingling_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 324,
+      "missing_target": 12,
+      "retained": 28
+    },
+    {
+      "series": "Dingling_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 294,
+      "missing_target": 13,
+      "retained": 57
+    },
+    {
+      "series": "Dongsi_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 293,
+      "missing_target": 24,
+      "retained": 47
+    },
+    {
+      "series": "Dongsi_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 256,
+      "missing_target": 21,
+      "retained": 87
+    },
+    {
+      "series": "Guanyuan_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 267,
+      "missing_target": 28,
+      "retained": 69
+    },
+    {
+      "series": "Guanyuan_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 224,
+      "missing_target": 32,
+      "retained": 108
+    },
+    {
+      "series": "Gucheng_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 292,
+      "missing_target": 29,
+      "retained": 43
+    },
+    {
+      "series": "Gucheng_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 242,
+      "missing_target": 27,
+      "retained": 95
+    },
+    {
+      "series": "Huairou_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 293,
+      "missing_target": 17,
+      "retained": 54
+    },
+    {
+      "series": "Huairou_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 269,
+      "missing_target": 19,
+      "retained": 76
+    },
+    {
+      "series": "Nongzhanguan_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 247,
+      "missing_target": 34,
+      "retained": 83
+    },
+    {
+      "series": "Nongzhanguan_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 193,
+      "missing_target": 26,
+      "retained": 145
+    },
+    {
+      "series": "Shunyi_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 311,
+      "missing_target": 15,
+      "retained": 38
+    },
+    {
+      "series": "Shunyi_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 298,
+      "missing_target": 16,
+      "retained": 50
+    },
+    {
+      "series": "Tiantan_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 282,
+      "missing_target": 34,
+      "retained": 48
+    },
+    {
+      "series": "Tiantan_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 267,
+      "missing_target": 30,
+      "retained": 67
+    },
+    {
+      "series": "Wanliu_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 258,
+      "missing_target": 32,
+      "retained": 74
+    },
+    {
+      "series": "Wanliu_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 241,
+      "missing_target": 31,
+      "retained": 92
+    },
+    {
+      "series": "Wanshouxigong_PM2.5",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 262,
+      "missing_target": 33,
+      "retained": 69
+    },
+    {
+      "series": "Wanshouxigong_PM10",
+      "candidate_dates": 366,
+      "boundary": 2,
+      "missing_context": 228,
+      "missing_target": 28,
+      "retained": 108
+    }
+  ],
+  "caveat": "Complete-window retrospective cohort; synthetic pauses, not actual missingness events."
+}

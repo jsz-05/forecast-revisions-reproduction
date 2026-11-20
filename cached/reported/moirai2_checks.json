@@ -1,0 +1,7 @@
+{
+  "repeat_error": 0.0,
+  "batch_error": 0.0,
+  "affine_error": 1.6223726272583008,
+  "interface": "gluonts",
+  "patch_size": 16
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "selection": "Near median revision",
+    "row": 4556,
+    "first_forecast": "2017-10-24 00:00:00",
+    "last_observation": "2017-10-23 23:00:00",
+    "terminal_target": "2017-10-24 15:00:00",
+    "D": 0.20194844901561737,
+    "original_width": 4.269802093505859
+  },
+  {
+    "selection": "Near 90th percentile",
+    "row": 4594,
+    "first_forecast": "2017-12-01 00:00:00",
+    "last_observation": "2017-11-30 23:00:00",
+    "terminal_target": "2017-12-01 15:00:00",
+    "D": 0.5161340832710266,
+    "original_width": 3.676426410675049
+  }
+]

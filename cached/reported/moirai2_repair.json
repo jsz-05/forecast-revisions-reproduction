@@ -1,0 +1,29 @@
+{
+  "cases": 4388,
+  "toy_original_tail": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0
+  ],
+  "toy_corrected_tail": [
+    127.5,
+    127.99610900878906,
+    128.48837280273438,
+    128.97683715820312,
+    129.46153259277344,
+    129.94253540039062,
+    130.4198455810547,
+    130.89353942871094
+  ],
+  "toy_gluonts_max_error": 0.0,
+  "full_forecast_max_error_vs_gluonts": 0.0,
+  "complete_input_max_error_vs_unmodified_array": 0.0,
+  "implementation": "TimeFirstCausalMean: imputer(values.T.copy()).T",
+  "weights_and_observation_indicators": "unchanged",
+  "passed": true
+}
