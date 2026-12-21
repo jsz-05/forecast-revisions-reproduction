@@ -50,7 +50,7 @@ def table(name, rows):
         "primary": [
             "Model",
             "Dataset",
-            "Drift (\\%)",
+            "Mean drift (\\%)",
             "Loss change (\\%)",
             "95\\% interval",
             "Coverage A",
@@ -82,9 +82,9 @@ def table(name, rows):
             "Native alerts (\\%)",
             "Flipped (\\%)",
         ],
-        "suffix": ["Model", "Dataset", "Drift (\\%)", "Loss change (\\%)", "95\\% interval"],
+        "suffix": ["Model", "Dataset", "Mean drift (\\%)", "Loss change (\\%)", "95\\% interval"],
         "oracle": ["Model", "Anchor", "Native"],
-        "moirai2": ["Interface", "Dataset", "Drift (\\%)", "Loss change (\\%)", "95\\% interval"],
+        "moirai2": ["Interface", "Dataset", "Mean drift (\\%)", "Loss change (\\%)", "95\\% interval"],
         "moirai2_controls": [
             "Dataset",
             "Anchor",

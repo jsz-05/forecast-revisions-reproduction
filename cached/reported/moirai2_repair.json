@@ -22,6 +22,8 @@
   ],
   "toy_gluonts_max_error": 0.0,
   "full_forecast_max_error_vs_gluonts": 0.0,
+  "official_predictor_values": 105312,
+  "official_predictor_max_error_vs_corrected": 0.0,
   "complete_input_max_error_vs_unmodified_array": 0.0,
   "implementation": "TimeFirstCausalMean: imputer(values.T.copy()).T",
   "weights_and_observation_indicators": "unchanged",

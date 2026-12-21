@@ -41,6 +41,14 @@ default zero. The paired bootstrap uses the same date blocks as the primary
 analysis. To analyze a new score export, add
 `--cache output/new_case_scores --output output/new_placeholders`.
 
+## Are the Moirai-2 paths equivalent after correction?
+
+The offline replay compares all eight steps and three reported quantiles in
+the saved batched GluonTS forecasts and corrected array forecasts. During
+inference, `src/moirai2_repair.py` also calls the official GluonTS predictor
+on all paused evaluation inputs and records its maximum absolute difference
+from the corrected array forecasts in `results/moirai2_repair.json`.
+
 ## What happens if we change the request length?
 
 This exploratory check reuses the original 4,388 held-out cases. Forecast A
