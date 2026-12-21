@@ -37,6 +37,16 @@ To run just the additional analysis or its small tests, use the same environment
 
 [The experiment notes](EXPERIMENTS.md) define the metrics, data splits, controls and seeds. [The pause check](src/pause_controls.py) sets up the inputs. [The summary](src/pause_summary.py) compares the smaller and larger revisions within each series and writes `results/pause_summary.csv`.
 
+### Moirai-1.1 and missing readings
+
+In the exploratory comparison, we store the last reading in all eight missing
+slots and keep their flags set to missing. This reduced drift and mean loss
+relative to the default zero in the three datasets. Keeping the original
+forecast still gave lower average loss. The [placeholder analysis](src/placeholder_summary.py)
+computes the paired loss reductions, intervals and drift summaries from the
+saved case scores. Run `python src/placeholder_summary.py` in the analysis
+environment or see `output/placeholders.csv` after the offline replay.
+
 ## Rerun the models
 
 [Inference instructions](RERUN.md) cover data downloads, model revisions and the separate Python environments for Chronos, Moirai-1.1 and Moirai-2. The experiments use CPU inference without training. Offline replay checks calculations from saved scores. It does not run the models again.

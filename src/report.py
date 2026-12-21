@@ -83,21 +83,13 @@ def table(name, rows):
             "Flipped (\\%)",
         ],
         "suffix": ["Model", "Dataset", "Drift (\\%)", "Loss change (\\%)", "95\\% interval"],
-        "encoding": [
-            "Dataset",
-            "Anchor",
-            "Zero",
-            "Context mean",
-            "Last reading",
-            "Zero after scaling",
-        ],
         "oracle": ["Model", "Anchor", "Native"],
         "moirai2": ["Interface", "Dataset", "Drift (\\%)", "Loss change (\\%)", "95\\% interval"],
         "moirai2_controls": [
             "Dataset",
             "Anchor",
             "GluonTS",
-            "Array API",
+            "Uncorrected array API",
             "Forward fill",
             "Median fill",
             "Fresh data",
@@ -188,17 +180,6 @@ table("width_scores", cov)
 table("alerts", alerts)
 table("suffix", suffix)
 rows = []
-for ds in datasets:
-    s = r[MODELS[2]][ds]["8"]["terminal"]
-    rows.append(
-        [ds, f"{s['pinball_original']['mean']:.3f}", f"{s['pinball_native']['mean']:.3f}"]
-        + [
-            f"{c[MODELS[2]][ds][mode]['pinball_native']['mean']:.3f}"
-            for mode in ["masked_mean", "masked_forward_fill", "neutral_encoding"]
-        ]
-    )
-table("encoding", rows)
-rows = []
 for model in MODELS:
     o = json.loads((ROOT / "results" / f"oracle_{model}.json").read_text())
     lo, hi = o["ci95"]
@@ -209,7 +190,7 @@ table("oracle", rows)
 follow = json.loads((ROOT / "results/moirai2_analysis.json").read_text())
 rows = []
 extra = []
-for interface, label in [("gluonts", "GluonTS"), ("array", "Array API")]:
+for interface, label in [("gluonts", "GluonTS"), ("array", "Uncorrected array API")]:
     for ds in datasets:
         s = follow[interface][ds]["8"]
         v = s["pinball_relative_change"]

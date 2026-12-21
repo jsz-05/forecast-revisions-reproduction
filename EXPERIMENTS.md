@@ -18,6 +18,29 @@ Alternative settings are L128/H16/g8 and L256/H32/g16 on the original test rows.
 
 All inference uses fixed checkpoint revisions. The consistency claim assumes a known noninformative pause, no new covariates, unchanged model parameters, and a fixed absolute target. Reusing an anchored forecast guarantees consistency, not predictive accuracy.
 
+## Which value is stored in a missing slot?
+
+For Moirai-1.1 we changed the eight numbers stored during the pause and kept
+their observation flags false. The default stores zeros. The last-reading
+condition stores the last observed value eight times. Ordinary forward fill
+stores the same numbers with the flags set to true. The anchor always forecasts
+from the last reading with no added gap.
+
+We examined the placeholder choices after seeing the initial results.
+The main comparison uses the last reading because it reduced mean drift,
+median drift and mean loss relative to the default in all three datasets.
+The appendix reports the context mean and zeroing all missing coordinates
+after scaling, including padding. These are exploratory comparisons on the
+same cases. The intervals do not correct for the choice of intervention.
+
+Run `python src/placeholder_summary.py` to regenerate both tables and
+`output/placeholders.csv`. The median is taken over case-level drift D,
+which already averages the movement of the three quantiles. Loss reduction
+is 100 times one minus the ratio of the mean losses for last reading and
+default zero. The paired bootstrap uses the same date blocks as the primary
+analysis. To analyze a new score export, add
+`--cache output/new_case_scores --output output/new_placeholders`.
+
 ## What happens if we change the request length?
 
 This exploratory check reuses the original 4,388 held-out cases. Forecast A
