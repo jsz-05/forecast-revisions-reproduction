@@ -17,3 +17,35 @@ The air-quality extension uses PM2.5 and PM10 at twelve Beijing stations, daily 
 Alternative settings are L128/H16/g8 and L256/H32/g16 on the original test rows. Four constant short ETTh2 histories activate the scale floor. The L128 results therefore also report scores with the original 256-observation scale. This sensitivity is separate from the declared short-context score. One Moirai-2 long-horizon ETTh2 case has a nonpositive outer interval width and is excluded only from width-normalized revision statistics.
 
 All inference uses fixed checkpoint revisions. The consistency claim assumes a known noninformative pause, no new covariates, unchanged model parameters, and a fixed absolute target. Reusing an anchored forecast guarantees consistency, not predictive accuracy.
+
+## What happens if we change the request length?
+
+This exploratory check reuses the original 4,388 held-out cases. Forecast A
+starts from the last reading at time t. Its sixteenth output is for t+16.
+Forecast N starts after eight missing entries. Its eighth output is for t+16.
+Ask for 16 outputs from that same paused input and compare the first eight
+to N. They refer to t+9 through t+16. Output 16 of that new request refers
+to t+24 and is never used to score t+16.
+
+For a second control, prepend the eight missing entries to the 256 readings.
+Take output 16 of a 16-step request. This keeps the total input length and
+number of blanks identical to the extended request, but the final reading
+now ends the input. Compare each control to A using the original interval
+width. The placement comparison changes both patch layout and output position.
+Moirai-2 uses GluonTS. The adjusted Moirai-1.1 run sets missing coordinates
+to zero after scaling, including padding.
+
+## How often do larger revisions hurt?
+
+For each model and each individual series, rank cases by the original
+three-quantile drift. Split the ranked cases into halves, breaking ties by
+date. Each dataset has the same series composition in both halves. For each
+case subtract anchored loss from native loss. Report the fraction of positive
+differences, the mean absolute difference and the signed mean. A positive
+difference means a worse forecast after the pause. These comparisons describe
+the evaluation sample. The split is not a deployable decision threshold.
+
+The file cached/pause_scores.csv.gz contains per-case drift, maximum absolute
+change over all 24 shared predictions (8 steps times 3 quantiles), and the
+paired change in scaled loss. It contains no raw observations. The offline
+replay checks the summaries against cached/pause_reference.csv.

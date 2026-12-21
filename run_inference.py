@@ -39,6 +39,12 @@ def main():
    for file in (ROOT/'results').glob('overnight_*_moirai-2.0-R-small_*.npz'):file.unlink()
    for study in ['air','config']:run('src/run_overnight.py','--model','moirai-2.0-R-small','--study',study,python=args.moirai2_python)
    run('src/moirai2_repair.py',python=args.moirai2_python)
+  for model in ['chronos-2', 'chronos-bolt-small', 'moirai-1.1-R-base', 'moirai-2.0-R-small']:
+   python = args.chronos_python
+   if model.startswith('moirai'):
+    python = args.moirai2_python if model.startswith('moirai-2') else args.moirai_python
+   run('src/pause_controls.py', '--model', model, python=python)
+  run('src/pause_summary.py', '--study', ROOT)
  for script in ['analyze_gaps.py','analyze_controls.py','sensitivity.py','analyze_moirai2.py','analyze_overnight.py','audit.py','audit_overnight.py']:run('src/'+script)
  print(json.dumps({'replay_seconds':round(time.perf_counter()-start,2),'inference':args.inference},indent=2))
 if __name__=='__main__':main()

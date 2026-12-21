@@ -67,12 +67,13 @@ def main():
     np.testing.assert_array_equal(corrected['reference'],corrected['corrected'])
     for name,value in updated.items():
         (result/name).write_text(json.dumps(value,indent=2)+'\n')
-    for script in ['report.py','report_overnight.py']:
+    for script in ['report.py', 'report_overnight.py', 'pause_summary.py']:
         subprocess.run([sys.executable,str(ROOT/'src'/script)],cwd=ROOT,check=True)
     verification={'release_hashes_checked':len(manifest),'comparison_records_recomputed':len(records),
                   'summary_files_recomputed':sorted({r['file'] for r in records}),
                   'synthetic_forecast_files_checked':gaussian,
                   'tolerance':{'rtol':1e-12,'atol':1e-12},'fresh_model_inference':False,'corrected_interface_cases_checked':len(corrected['rows']),
+                  'pause_control_groups_checked':len((ROOT/'cached/pause_reference.csv').read_text().splitlines())-1,
                   'seconds':round(time.perf_counter()-start,2)}
     (result/'replay_verification.json').write_text(json.dumps(verification,indent=2)+'\n')
     print(json.dumps(verification,indent=2))

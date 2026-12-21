@@ -8,7 +8,7 @@ import pandas as pd
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
-from matplotlib.patches import Rectangle
+from timeline import timeline
 from analyze_gaps import MODELS
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -28,10 +28,10 @@ def table(name,rows):
     headers={
       'primary':['Model','Dataset','Drift (\\%)','Loss change (\\%)','95\\% interval','Coverage A','Coverage N'],
       'controls':['Model','Dataset','Anchor','Native','Forward fill','Median fill','Conventional','Fresh data'],
-      'width_scores':['Model','Dataset','Width N/A','MAE A','MAE N','Interval score A','Interval score N'],
+      'width_scores':['Model','Dataset','Width ratio','MAE A','MAE N','Interval score A','Interval score N'],
       'alerts':['Model','Dataset','Anchored alerts (\\%)','Native alerts (\\%)','Flipped (\\%)'],
       'suffix':['Model','Dataset','Drift (\\%)','Loss change (\\%)','95\\% interval'],
-      'encoding':['Dataset','Anchor','Zero dummy','Mean dummy','Last-value dummy','Zero after scaling'],
+      'encoding':['Dataset','Anchor','Zero','Context mean','Last reading','Zero after scaling'],
       'oracle':['Model','Anchor','Native'],
       'moirai2':['Interface','Dataset','Drift (\\%)','Loss change (\\%)','95\\% interval'],
       'moirai2_controls':['Dataset','Anchor','GluonTS','Array API','Forward fill','Median fill','Fresh data']}
@@ -71,31 +71,13 @@ for ds in datasets:
  extra.append([ds,f"{s['8']['pinball_original']['mean']:.3f}",f"{s['8']['pinball_native']['mean']:.3f}",f"{follow['array'][ds]['8']['pinball_native']['mean']:.3f}"]+[f"{s[k]['pinball_native']['mean']:.3f}" for k in ['forward_fill','median_fill','fresh']])
 table('moirai2',rows);table('moirai2_controls',extra)
 
-# The diagram uses illustrative slots, not measured series values.
-fig,ax=plt.subplots(figsize=(6.7,2.05));ax.set_xlim(-8,17.4);ax.set_ylim(-.6,4.05);ax.axis('off')
-for y,label in [(3.1,'Forecast when observations stop'),(1.,'Forecast after an eight-slot pause')]:
- ax.text(-7.8,y+.55,label,fontsize=9,weight='bold')
- ax.add_patch(Rectangle((-7.8,y-.18),7.6,.36,facecolor=colors[0],alpha=.9))
- ax.text(-4,y,'Same 256 observed values',color='white',ha='center',va='center',fontsize=8)
- for j in range(1,17):
-  is_gap=y<2 and j<=8
-  ax.add_patch(Rectangle((j-.42,y-.18),.84,.36,facecolor='#e7e7e7' if is_gap else '#cee1d3',edgecolor='#999999',lw=.35))
-  if is_gap:ax.text(j,y,'?',ha='center',va='center',fontsize=8,color='#666666')
- ax.plot([16,16],[y-.3,y+.3],color='#b5452d',lw=1.8)
-ax.text(-.3,2.0,'Last observation\n'+r'$t$',ha='right',fontsize=8)
-ax.text(7.8,-.06,'Current clock\n'+r'$t+8$',ha='right',fontsize=8)
-ax.text(16.3,3.65,'Same target '+r'$t+16$',ha='right',fontsize=8,color='#a03e29')
-ax.annotate('',xy=(15.6,2.49),xytext=(.5,2.49),arrowprops={'arrowstyle':'<->','lw':.8})
-ax.text(8,2.64,'16-step forecast',ha='center',fontsize=8)
-ax.annotate('',xy=(15.6,.36),xytext=(8.45,.36),arrowprops={'arrowstyle':'<->','lw':.8})
-ax.text(12,.54,'8-step forecast',ha='center',fontsize=8)
-save(fig,'timeline')
+save(timeline(), 'timeline')
 
 fig,axes=plt.subplots(1,3,figsize=(6.7,2.1))
 for ax,model in zip(axes,MODELS):
  for ds,color in zip(datasets,colors):
   gs=[0,1,4,8,15];v=[0]+[100*r[model][ds][str(g)]['terminal']['quantile_drift_width']['mean'] for g in gs[1:]]
-  ax.plot(gs,v,'o-',color=color,label=ds,ms=3,lw=1.2)
+  ax.plot(gs, v, ['o-', 's--', '^-.'][datasets.index(ds)], color=color, label=ds, ms=3, lw=1.2)
  ax.set_title(names[model],fontsize=9);ax.set_xlabel('Missing slots');ax.set_xticks([0,4,8,15]);ax.grid(axis='y',alpha=.2)
 axes[0].set_ylabel('Quantile drift (% of width)')
 axes[1].legend(frameon=False,fontsize=8,loc='upper left')

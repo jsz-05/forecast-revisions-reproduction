@@ -16,6 +16,15 @@ The replay checks release hashes, recomputes 408 comparisons from case-level sco
 
 Recomputed summaries and the verification report appear in `results/`. Tables and plots appear in `output/`. The supplied numerical reference is in `cached/reported/`. The case cache contains loss, drift, coverage, and alert measurements with date labels, not observation histories or vendor price data. Cached replay verifies aggregation and uncertainty calculations. It does not rerun models or reconstruct measurements from the original sources. Other saved diagnostic results remain archived measurements; their inference scripts are included.
 
+## Read the additional pause checks
+
+Run `python src/pause_summary.py` in the analysis environment for just the new
+table. It compares eight and sixteen requested outputs on the same paused
+input, moves the missing entries to the front as a control, and measures how
+often revisions help or hurt. See `results/pause_summary.csv` for the numbers
+and `EXPERIMENTS.md` for the definitions. Run `python src/test_pause.py` for
+two small examples that check timestamp alignment and the loss calculation.
+
 ## Run the models
 
 The experiments used CPU inference on macOS with Python 3.12. Separate environments are needed for Chronos, Moirai-1.1, and Moirai-2. The lock files record the versions used. See `RERUN.md` for downloads and the complete command. No model training is required.

@@ -68,27 +68,28 @@ selected=[int(ids[np.argmin(np.abs(d-np.quantile(d,q)))]) for q in [.5,.9]]
 plt.rcParams.update({'font.family':'DejaVu Sans','font.size':9,'axes.labelsize':9,
                      'xtick.labelsize':8,'ytick.labelsize':8,'pdf.fonttype':42,
                      'axes.spines.top':False,'axes.spines.right':False})
-fig,axes=plt.subplots(1,2,figsize=(7,2.25))
+fig,axes=plt.subplots(1,2,figsize=(7,2.10))
 examples=[]
 for ax,i,label in zip(axes,selected,['Near median revision','Near 90th percentile']):
     origin=pd.Timestamp(mm.iloc[i].origin)
     times=pd.date_range(origin+pd.Timedelta(hours=8),periods=8,freq='h')
     a=z['anchor'][i,8:];n=z['native'][i]
     width=float(a[-1,2]-a[-1,0]);drift=float(abs(n[-1]-a[-1]).mean()/width)
-    for q,color,method,style in [(a,'#2369a3','Anchored','-'),(n,'#bd5c24','Native','--')]:
+    for q,color,method,style in [(a,'#2369a3','Original','-'),(n,'#ac491b','After pause','--')]:
         ax.fill_between(times,q[:,0],q[:,2],color=color,alpha=.15)
         ax.plot(times,q[:,1],style,color=color,lw=1.5,label=method)
-    ax.set_title(f'{label}: D = {100*drift:.1f}%',fontsize=10)
-    ax.set_ylabel('Oil temperature (°C)')
-    ax.set_xlabel(f'{origin:%d %b %Y} (absolute target hour)')
+    ax.set_title(f'{label}  ({100*drift:.1f}%)', fontsize=9.5)
+    ax.set_ylabel('Oil temperature (ETTh1)')
+    ax.set_xlabel(f'{origin:%d %b %Y}')
     ax.xaxis.set_major_locator(mdates.HourLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter('%H:%M'))
-    ax.text(.03,.04,f'Original endpoint width: {width:.2f} °C',transform=ax.transAxes,fontsize=8)
+    ax.scatter([times[-1], times[-1]], [a[-1, 1], n[-1, 1]], s=15,
+               color=['#2369a3', '#ac491b'], zorder=3)
     ax.grid(alpha=.18)
     examples.append({'selection':label,'row':int(z['rows'][i]),'first_forecast':str(origin),
                      'last_observation':str(origin-pd.Timedelta(hours=1)),
                      'terminal_target':str(times[-1]),'D':drift,'original_width':width})
-axes[0].legend(frameon=False,fontsize=8,loc='upper left')
+axes[0].legend(frameon=False, fontsize=8, loc='upper left', borderaxespad=.15)
 fig.tight_layout(w_pad=1.4)
 fig.savefig(FIG/'paired_examples.pdf',bbox_inches='tight',pad_inches=.04)
 fig.savefig(FIG/'paired_examples.png',dpi=180,bbox_inches='tight',pad_inches=.04)
