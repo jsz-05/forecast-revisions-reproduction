@@ -47,6 +47,22 @@ computes the paired loss reductions, intervals and drift summaries from the
 saved case scores. Run `python src/placeholder_summary.py` in the analysis
 environment or see `output/placeholders.csv` after the offline replay.
 
+### ETF alerts and the choice of price reference
+
+Run `python src/etf_reference.py` to replay the exploratory check in the
+appendix. Each of the 2,736 cases uses the same target, 16 trading sessions
+after the last price. We express a $100 position as either its value or
+the difference from $100. We add $100 back to the second set of forecasts
+before comparing the three target quantiles and applying the alert rule.
+
+With eight trailing blanks, the two representations disagree on 2,342
+alerts at $95 and 27 at $99. The median shift is $11.22, calculated by
+averaging absolute changes across the three quantiles within each case
+and taking the median across cases. The original 1,551 flips at $95
+compare request times with the price representation fixed. The script
+writes both comparisons to `results/etf_reference.json`. The cache
+contains model predictions only.
+
 ## Rerun the models
 
 [Inference instructions](RERUN.md) cover data downloads, model revisions and the separate Python environments for Chronos, Moirai-1.1 and Moirai-2. The experiments use CPU inference without training. Offline replay checks calculations from saved scores. It does not run the models again.

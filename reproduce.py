@@ -107,7 +107,18 @@ def main():
         (result / name).write_text(json.dumps(value, indent=2) + "\n")
     for script in ["report.py", "report_overnight.py", "pause_summary.py", "placeholder_summary.py"]:
         subprocess.run([sys.executable, str(ROOT / "src" / script)], cwd=ROOT, check=True)
+    from etf_reference import summarize as summarize_etf
+
+    with np.load(ROOT / "cached/etf_reference.npz") as forecasts:
+        etf = summarize_etf(forecasts)
+    paused = etf["paused_level_vs_change"]
+    assert paused["cases"] == 2736 and paused["flips_at_95"] == 2342
+    assert paused["flips_at_99"] == 27 and round(paused["median_movement"], 2) == 11.22
+    assert etf["original_level_vs_change"]["flips_at_95"] == 0
+    assert etf["original_vs_paused_level"]["flips_at_95"] == 1551
+    (result / "etf_reference.json").write_text(json.dumps(etf, indent=2) + "\n")
     verification = {
+        "etf_reference_cases_checked": paused["cases"],
         "release_hashes_checked": len(manifest),
         "comparison_records_recomputed": len(records),
         "summary_files_recomputed": sorted({r["file"] for r in records}),

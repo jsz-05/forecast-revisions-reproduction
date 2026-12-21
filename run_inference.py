@@ -52,6 +52,7 @@ def main():
             for study in ["air", "config"]:
                 run("src/run_overnight.py", "--model", model, "--study", study, python=python)
         run("src/encoding_control.py", python=args.moirai_python)
+        run("src/etf_reference.py", "--infer", python=args.moirai_python)
         run("src/moirai_sample_check.py", python=args.moirai_python)
         for model, python in [
             ("chronos-2", args.chronos_python),
