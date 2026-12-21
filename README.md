@@ -1,10 +1,24 @@
-# Forecast Revisions Without New Observations
+# When Forecasts Change Without New Data: An Audit of Time Series Foundation Models
 
-This code tests whether a forecasting model changes its prediction for a fixed future time when missing entries are appended to the same observed history. It includes the experiment code, pinned model revisions, reported numerical results, and case-level scores for offline replay.
+**Jayden Bautista and Jeffrey Zhou**
 
-## Replay the results
+California Institute of Technology
 
-Use Python 3.12. No model weights, source datasets, or TeX installation are needed for this command.
+Oral presentation at the [AAAI 2027 Workshop on Artificial Intelligence for Time Series Analysis (AI4TS)](https://uconn-dsis.github.io/ai4ts-aaai2027/)
+
+Suppose a sensor sends its last reading at 23:00, then pauses for scheduled maintenance. At 07:00 someone asks again for the forecast for 15:00. There are still 16 hours between the last measurement and the target. Does the forecast change if the model sees eight missing hours?
+
+| Request | History | Outputs requested | Prediction for 15:00 |
+| --- | --- | ---: | ---: |
+| Original | 256 readings | 16 | Step 16 |
+| After the pause | Same readings and 8 blanks at the end | 8 | Step 8 |
+| Longer request | Same readings and 8 blanks at the end | 16 | Step 8 |
+
+The last two requests gave exactly the same predictions for every shared hour across four releases and 4,388 cases. Both differed from the original forecast. We also moved the blanks to the front, examined how missing values enter the models, and compared changes in predictions with changes in accuracy.
+
+## Reproduce the results
+
+Use Python 3.12. The offline replay needs no model weights, raw observations or TeX installation.
 
 ```bash
 python3.12 -m venv .venv-analysis
@@ -12,37 +26,25 @@ python3.12 -m venv .venv-analysis
 .venv-analysis/bin/python reproduce.py
 ```
 
-The replay checks release hashes, recomputes 408 comparisons from case-level scores, and checks the results against the reported values. This covers the primary and control comparisons, bootstrap sensitivities, Moirai-2 interfaces, revision distributions, air-quality results, and context/horizon checks. It also checks Gaussian expected losses from synthetic forecasts, verifies the saved corrected and GluonTS forecasts agree on all 4,388 cases, and regenerates the tables and figures.
+The script verifies the release files, recomputes 408 comparisons and checks the additional pause controls against their saved summaries. It also evaluates the Gaussian experiment and verifies that the corrected Moirai-2 array forecasts agree with GluonTS. Find the generated figures and tables in `output/` and the checks in `results/replay_verification.json`.
 
-Recomputed summaries and the verification report appear in `results/`. Tables and plots appear in `output/`. The supplied numerical reference is in `cached/reported/`. The case cache contains loss, drift, coverage, and alert measurements with date labels, not observation histories or vendor price data. Cached replay verifies aggregation and uncertainty calculations. It does not rerun models or reconstruct measurements from the original sources. Other saved diagnostic results remain archived measurements; their inference scripts are included.
-
-## Read the additional pause checks
-
-Run `python src/pause_summary.py` in the analysis environment for just the new
-table. It compares eight and sixteen requested outputs on the same paused
-input, moves the missing entries to the front as a control, and measures how
-often revisions help or hurt. See `results/pause_summary.csv` for the numbers
-and `EXPERIMENTS.md` for the definitions. Run `python src/test_pause.py` for
-two small examples that check timestamp alignment and the loss calculation.
-
-## Run the models
-
-The experiments used CPU inference on macOS with Python 3.12. Separate environments are needed for Chronos, Moirai-1.1, and Moirai-2. The lock files record the versions used. See `RERUN.md` for downloads and the complete command. No model training is required.
-
-The Moirai-2 input-orientation example can be run without benchmark data or weights in the Moirai-2 environment:
+To run just the additional analysis or its small tests, use the same environment.
 
 ```bash
-python minimal_moirai2_reproducer.py
+.venv-analysis/bin/python src/pause_summary.py
+.venv-analysis/bin/python src/test_pause.py
 ```
 
-The original array imputer produces eight zeros. The corrected orientation produces the same causal means as GluonTS. With downloaded weights, add `--model-root models` to compare forecasts too. The full experiment checks the correction on all 4,388 original evaluation cases.
+[The experiment notes](EXPERIMENTS.md) define the metrics, data splits, controls and seeds. [The pause check](src/pause_controls.py) sets up the inputs. [The summary](src/pause_summary.py) compares the smaller and larger revisions within each series and writes `results/pause_summary.csv`.
 
-## Data and experiment scope
+## Rerun the models
 
-The original evaluation uses six ETFs and fourteen ETT channels. The exploratory extension adds 24 Beijing air-quality series, with 1,667 complete windows from 237 dates. `EXPERIMENTS.md` defines the splits, metrics, comparisons, and seeds. All favorable and unfavorable comparisons are retained, including the short-context scoring-floor sensitivity.
+[Inference instructions](RERUN.md) cover data downloads, model revisions and the separate Python environments for Chronos, Moirai-1.1 and Moirai-2. The experiments use CPU inference without training. Offline replay checks calculations from saved scores. It does not run the models again.
 
-The code downloads the public ETT and Beijing archives and checks their hashes. Financial data are downloaded separately from Yahoo Finance. Historical adjusted prices can change, so a fresh download is a new-data rerun and may not reproduce the archived financial numbers. Exact input-level financial reproduction requires the November 13, 2026 archive identified in `provenance/etf_source_manifest.json`, which is not redistributed here. The bundled case scores reproduce the reported financial summaries without that archive.
+To reproduce the Moirai-2 input problem without downloading weights, run `python minimal_moirai2_reproducer.py` in the Moirai-2 environment. With eight missing values after the numbers 0 through 255, one interface inserts zeros. Changing the array orientation gives the same running means as GluonTS. Add `--model-root models` to compare forecasts with downloaded weights.
 
-## Provenance
+## Data and provenance
 
-ETT comes from the dataset authors (ETDataset), under CC BY-ND 4.0. Its license is in `provenance/ETT_LICENSE.txt`. Beijing Multi-Site Air Quality is Chen, S. (2017), UCI DOI 10.24432/C5RK5G, under CC BY 4.0. Source hashes and exclusions are recorded in `provenance/air_quality_manifest.json`. Model identifiers, revisions, and file hashes are in the two asset manifests. Third-party data and models retain their source terms.
+The main evaluation covers six exchange-traded funds and fourteen electricity channels. The air-quality extension adds 24 series and 1,667 complete windows from 237 dates. The [ETT dataset](https://github.com/zhouhaoyi/ETDataset) is under [CC BY-ND 4.0](provenance/ETT_LICENSE.txt). The [Beijing Multi-Site Air Quality dataset](https://doi.org/10.24432/C5RK5G) is by Chen, S. (2017), UCI, under CC BY 4.0.
+
+The repository includes scores and model diagnostics. It excludes raw financial prices, source datasets and model weights. Yahoo Finance can revise historical adjusted prices. The saved scores reproduce the reported financial comparisons. An exact rerun from the input level requires the November 13, 2026 panel identified in the [source manifest](provenance/etf_source_manifest.json). A fresh download may differ.

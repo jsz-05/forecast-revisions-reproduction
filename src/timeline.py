@@ -1,4 +1,5 @@
 """Draw the two original requests and the longer request on the same clock."""
+
 from matplotlib.patches import Rectangle
 import matplotlib.pyplot as plt
 
@@ -10,10 +11,17 @@ def timeline():
     target = "#943715"
 
     def block(start, y, length, label, fill, ink, outline):
-        ax.add_patch(Rectangle((start + .06, y - .31), length - .12, .62,
-                               facecolor=fill, edgecolor=outline, linewidth=.55))
-        ax.text(start + length / 2, y, label, color=ink,
-                ha="center", va="center", fontsize=8.5)
+        ax.add_patch(
+            Rectangle(
+                (start + 0.06, y - 0.31),
+                length - 0.12,
+                0.62,
+                facecolor=fill,
+                edgecolor=outline,
+                linewidth=0.55,
+            )
+        )
+        ax.text(start + length / 2, y, label, color=ink, ha="center", va="center", fontsize=8.5)
 
     for y, label in enumerate(["07:00  Longer request", "07:00  After pause", "23:00  Original"]):
         ax.text(-23.4, y, label, va="center", fontsize=9, fontweight="bold")
@@ -26,8 +34,15 @@ def timeline():
         if y == 0:
             block(16, y, 8, "Steps 9–16", "white", "#495460", "#929eaa")
 
-    ax.plot([16, 16], [-.37, 2.47], color=target, linewidth=1.6)
+    ax.plot([16, 16], [-0.37, 2.47], color=target, linewidth=1.6)
     for x, label in [(0, "Last reading"), (8, "07:00"), (16, "15:00 target")]:
-        ax.text(x, 2.55, label, ha="center", va="bottom", fontsize=9,
-                color=target if x == 16 else "#333333")
+        ax.text(
+            x,
+            2.55,
+            label,
+            ha="center",
+            va="bottom",
+            fontsize=9,
+            color=target if x == 16 else "#333333",
+        )
     return fig

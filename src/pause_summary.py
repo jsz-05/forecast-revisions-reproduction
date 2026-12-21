@@ -1,4 +1,5 @@
 """Summarize the fixed-target controls and paired changes in forecast loss."""
+
 import argparse
 from pathlib import Path
 
@@ -54,10 +55,16 @@ def summarize(cases):
     cases["larger"] = series.cumcount() >= series["origin"].transform("size") / 2
     rows = []
     for (model, dataset), group in cases.groupby(["model", "dataset"], sort=False):
-        row = dict(model=model, dataset=dataset, cases=len(group),
-                   max_request_diff=group.max_request_diff.max(),
-                   max_leading=group.leading.max(), leading=group.leading.median(),
-                   trailing=group.trailing.median(), native=group.native.median())
+        row = dict(
+            model=model,
+            dataset=dataset,
+            cases=len(group),
+            max_request_diff=group.max_request_diff.max(),
+            max_leading=group.leading.max(),
+            leading=group.leading.median(),
+            trailing=group.trailing.median(),
+            native=group.native.median(),
+        )
         for label, part in (("small", group[~group.larger]), ("large", group[group.larger])):
             change = part.loss_change
             row[label + "_n"] = len(change)
@@ -79,9 +86,18 @@ Model & Data & Front & End & Worse (\%) & Abs. & Net & Worse (\%) & Abs. & Net \
     for row in summary.itertuples():
         front = "$<0.001$" if row.leading < 1e-5 else f"{100 * row.leading:.1f}"
         name = row.model.replace(" adjusted", r"$^{*}$")
-        values = [name, row.dataset, front, f"{100 * row.trailing:.1f}",
-                  f"{100 * row.small_worse:.1f}", f"{row.small_absolute:.3f}", f"{row.small_net:+.3f}",
-                  f"{100 * row.large_worse:.1f}", f"{row.large_absolute:.3f}", f"{row.large_net:+.3f}"]
+        values = [
+            name,
+            row.dataset,
+            front,
+            f"{100 * row.trailing:.1f}",
+            f"{100 * row.small_worse:.1f}",
+            f"{row.small_absolute:.3f}",
+            f"{row.small_net:+.3f}",
+            f"{100 * row.large_worse:.1f}",
+            f"{row.large_absolute:.3f}",
+            f"{row.large_net:+.3f}",
+        ]
         lines.append(" & ".join(values) + r" \\")
     lines.extend([r"\bottomrule", r"\end{tabular}"])
     destination.parent.mkdir(parents=True, exist_ok=True)
@@ -90,7 +106,9 @@ Model & Data & Front & End & Worse (\%) & Abs. & Net & Worse (\%) & Abs. & Net \
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--study", type=Path, help="Score fresh runs instead of replaying the cache")
+    parser.add_argument(
+        "--study", type=Path, help="Score fresh runs instead of replaying the cache"
+    )
     parser.add_argument("--export", type=Path, help="Save scored cases from a fresh run")
     args = parser.parse_args()
     if args.study:
@@ -111,7 +129,9 @@ def main():
     summary.to_csv(results / "pause_summary.csv", index=False)
     write_table(summary, ROOT / "output/tables/pause_controls.tex")
     print(f"Checked {len(cases)} paired cases including the adjusted Moirai run.")
-    print("Largest absolute difference on the eight shared outputs:", summary.max_request_diff.max())
+    print(
+        "Largest absolute difference on the eight shared outputs:", summary.max_request_diff.max()
+    )
 
 
 if __name__ == "__main__":

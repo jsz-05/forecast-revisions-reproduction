@@ -3,6 +3,7 @@
 Use the original evaluation rows and checkpoints. Save differences only, so
 the offline analysis needs no financial observations or price forecasts.
 """
+
 import argparse
 from pathlib import Path
 
@@ -18,8 +19,10 @@ HORIZON = 16
 def load_model(name):
     if name == "moirai-2.0-R-small":
         from moirai2_predictor import Moirai2Predictor
+
         return Moirai2Predictor()
     from predictor import Predictor
+
     return Predictor(name)
 
 
@@ -41,7 +44,7 @@ def compare(model, context, original, paused, neutral=False):
     def drift(endpoint):
         return np.abs(endpoint - original[:, -1]).mean(axis=1) / width
 
-    shared = extended[:, :HORIZON - GAP]
+    shared = extended[:, : HORIZON - GAP]
     if shared.shape != paused.shape or shared.shape != (len(context), 8, 3):
         raise ValueError("Shared timestamps or quantile levels do not align")
     return {
@@ -55,7 +58,9 @@ def compare(model, context, original, paused, neutral=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", choices=MODELS, required=True)
-    parser.add_argument("--study", type=Path, default=ROOT, help="Directory with data/ and results/")
+    parser.add_argument(
+        "--study", type=Path, default=ROOT, help="Directory with data/ and results/"
+    )
     args = parser.parse_args()
     results = args.study / "results"
     meta = pd.read_csv(args.study / "data/windows.csv")
