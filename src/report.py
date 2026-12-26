@@ -6,7 +6,6 @@ import os
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/forecast-contracts-mpl")
 import json
 import numpy as np
-import pandas as pd
 import matplotlib
 
 matplotlib.use("Agg")
@@ -82,9 +81,21 @@ def table(name, rows):
             "Native alerts (\\%)",
             "Flipped (\\%)",
         ],
-        "suffix": ["Model", "Dataset", "Mean drift (\\%)", "Loss change (\\%)", "95\\% interval"],
+        "suffix": [
+            "Model",
+            "Dataset",
+            "Mean drift (\\%)",
+            "Loss change (\\%)",
+            "95\\% interval",
+        ],
         "oracle": ["Model", "Anchor", "Native"],
-        "moirai2": ["Interface", "Dataset", "Mean drift (\\%)", "Loss change (\\%)", "95\\% interval"],
+        "moirai2": [
+            "Interface",
+            "Dataset",
+            "Mean drift (\\%)",
+            "Loss change (\\%)",
+            "95\\% interval",
+        ],
         "moirai2_controls": [
             "Dataset",
             "Anchor",
@@ -97,7 +108,9 @@ def table(name, rows):
     }
     head = headers[name]
     nleft = (
-        2 if name in ["primary", "controls", "width_scores", "alerts", "suffix", "moirai2"] else 1
+        2
+        if name in ["primary", "controls", "width_scores", "alerts", "suffix", "moirai2"]
+        else 1
     )
     start = (
         "\\begin{tabular}{"
@@ -184,7 +197,11 @@ for model in MODELS:
     o = json.loads((ROOT / "results" / f"oracle_{model}.json").read_text())
     lo, hi = o["ci95"]
     rows.append(
-        [names[model], f"{o['anchor_expected_pinball']:.3f}", f"{o['native_expected_pinball']:.3f}"]
+        [
+            names[model],
+            f"{o['anchor_expected_pinball']:.3f}",
+            f"{o['native_expected_pinball']:.3f}",
+        ]
     )
 table("oracle", rows)
 follow = json.loads((ROOT / "results/moirai2_analysis.json").read_text())
@@ -228,7 +245,8 @@ for ax, model in zip(axes, MODELS):
     for ds, color in zip(datasets, colors):
         gs = [0, 1, 4, 8, 15]
         v = [0] + [
-            100 * r[model][ds][str(g)]["terminal"]["quantile_drift_width"]["mean"] for g in gs[1:]
+            100 * r[model][ds][str(g)]["terminal"]["quantile_drift_width"]["mean"]
+            for g in gs[1:]
         ]
         ax.plot(
             gs, v, ["o-", "s--", "^-."][datasets.index(ds)], color=color, label=ds, ms=3, lw=1.2

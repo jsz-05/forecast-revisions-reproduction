@@ -1,7 +1,12 @@
 """Rerun all experiments after downloading data and the four pinned models."""
 
 from pathlib import Path
-import argparse, os, subprocess, sys, time, json
+import argparse
+import os
+import subprocess
+import sys
+import time
+import json
 
 ROOT = Path(__file__).resolve().parent
 
@@ -34,13 +39,23 @@ def main():
 
     if args.inference:
         if not args.moirai_python or not args.moirai2_python:
-            p.error("Provide --moirai-python and --moirai2-python for the two uni2ts environments")
+            p.error(
+                "Provide --moirai-python and --moirai2-python for the two uni2ts environments"
+            )
         run("src/download_models.py", "--verify-only", "--model-root", args.model_root)
         run("src/prepare.py")
         run("src/prepare_air_quality.py")
         for model in ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base"]:
             python = args.moirai_python if model.startswith("moirai") else args.chronos_python
-            run("src/run_pauses.py", "--model", model, "--scope", "test", "--full", python=python)
+            run(
+                "src/run_pauses.py",
+                "--model",
+                model,
+                "--scope",
+                "test",
+                "--full",
+                python=python,
+            )
             # Explicit full inference means replace the control caches too.
             for file in (ROOT / "results").glob(f"control_{model}_*.npz"):
                 file.unlink()
@@ -71,7 +86,12 @@ def main():
             )
             run("src/moirai2_interface_check.py", python=args.moirai2_python)
             for interface in ["gluonts", "array"]:
-                run("src/moirai2_followup.py", "--interface", interface, python=args.moirai2_python)
+                run(
+                    "src/moirai2_followup.py",
+                    "--interface",
+                    interface,
+                    python=args.moirai2_python,
+                )
             for file in (ROOT / "results").glob("overnight_*_moirai-2.0-R-small_*.npz"):
                 file.unlink()
             for study in ["air", "config"]:
@@ -84,10 +104,17 @@ def main():
                     python=args.moirai2_python,
                 )
             run("src/moirai2_repair.py", python=args.moirai2_python)
-        for model in ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"]:
+        for model in [
+            "chronos-2",
+            "chronos-bolt-small",
+            "moirai-1.1-R-base",
+            "moirai-2.0-R-small",
+        ]:
             python = args.chronos_python
             if model.startswith("moirai"):
-                python = args.moirai2_python if model.startswith("moirai-2") else args.moirai_python
+                python = (
+                    args.moirai2_python if model.startswith("moirai-2") else args.moirai_python
+                )
             run("src/pause_controls.py", "--model", model, python=python)
         run("src/pause_summary.py", "--study", ROOT)
     for script in [
@@ -102,7 +129,10 @@ def main():
         run("src/" + script)
     print(
         json.dumps(
-            {"replay_seconds": round(time.perf_counter() - start, 2), "inference": args.inference},
+            {
+                "replay_seconds": round(time.perf_counter() - start, 2),
+                "inference": args.inference,
+            },
             indent=2,
         )
     )

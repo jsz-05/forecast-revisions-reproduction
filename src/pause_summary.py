@@ -20,7 +20,9 @@ def scored_cases(study):
     target = np.load(study / "data/windows.npz")["target"][rows, 15]
     results = study / "results"
     for name in MODELS:
-        filename = "replication_moirai2.npz" if name == MODELS[-1] else f"gap_{name}_test_full.npz"
+        filename = (
+            "replication_moirai2.npz" if name == MODELS[-1] else f"gap_{name}_test_full.npz"
+        )
         forecasts = np.load(results / filename)
         controls = np.load(results / f"pause_controls_{name}.npz")
         np.testing.assert_array_equal(forecasts["rows"], rows)
@@ -130,7 +132,8 @@ def main():
     write_table(summary, ROOT / "output/tables/pause_controls.tex")
     print(f"Checked {len(cases)} paired cases including the adjusted Moirai run.")
     print(
-        "Largest absolute difference on the eight shared outputs:", summary.max_request_diff.max()
+        "Largest absolute difference on the eight shared outputs:",
+        summary.max_request_diff.max(),
     )
 
 

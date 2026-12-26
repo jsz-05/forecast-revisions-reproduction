@@ -25,12 +25,14 @@ def summarize(archive, index, dataset):
     scores = {}
     for label, path in VARIANTS.items():
         key = index[(MODEL, dataset, *path)]
-        scores[label] = pd.DataFrame({
-            "day": archive[key + "_origin"],
-            "drift": archive[key + "_quantile_drift_width"],
-            "loss": archive[key + "_pinball_native"],
-            "anchor": archive[key + "_pinball_original"],
-        })
+        scores[label] = pd.DataFrame(
+            {
+                "day": archive[key + "_origin"],
+                "drift": archive[key + "_quantile_drift_width"],
+                "loss": archive[key + "_pinball_native"],
+                "anchor": archive[key + "_pinball_original"],
+            }
+        )
     default = scores["Zero"]
     rows = []
     for label, frame in scores.items():
@@ -38,16 +40,18 @@ def summarize(archive, index, dataset):
         if not np.isfinite(frame[["drift", "loss", "anchor"]]).all().all():
             raise ValueError(f"Nonfinite score in {dataset}, {label}")
         daily = frame.groupby("day").mean()
-        rows.append({
-            "dataset": dataset,
-            "placeholder": label,
-            "cases": len(frame),
-            "mean_drift_pct": 100 * daily.drift.mean(),
-            # Take the median over cases after averaging the three quantile moves.
-            "median_drift_pct": 100 * frame.drift.median(),
-            "mean_loss": daily.loss.mean(),
-            "anchor_loss": daily.anchor.mean(),
-        })
+        rows.append(
+            {
+                "dataset": dataset,
+                "placeholder": label,
+                "cases": len(frame),
+                "mean_drift_pct": 100 * daily.drift.mean(),
+                # Take the median over cases after averaging the three quantile moves.
+                "median_drift_pct": 100 * frame.drift.median(),
+                "mean_loss": daily.loss.mean(),
+                "anchor_loss": daily.anchor.mean(),
+            }
+        )
 
     paired = default[["day", "loss"]].copy()
     paired["last"] = scores["Last reading"].loss
@@ -92,12 +96,19 @@ Dataset & Zero & Last & Zero & Last & Anchor & Zero & Last & Estimate [95\% inte
         zero = scores.loc[dataset, "Zero"]
         last = scores.loc[dataset, "Last reading"]
         reduction, lo, hi = reductions[dataset]
-        main_rows.append([
-            dataset, f"{zero.mean_drift_pct:.1f}", f"{last.mean_drift_pct:.1f}",
-            f"{zero.median_drift_pct:.1f}", f"{last.median_drift_pct:.1f}",
-            f"{zero.anchor_loss:.3f}", f"{zero.mean_loss:.3f}", f"{last.mean_loss:.3f}",
-            f"{reduction:.1f} [{lo:.1f}, {hi:.1f}]",
-        ])
+        main_rows.append(
+            [
+                dataset,
+                f"{zero.mean_drift_pct:.1f}",
+                f"{last.mean_drift_pct:.1f}",
+                f"{zero.median_drift_pct:.1f}",
+                f"{last.median_drift_pct:.1f}",
+                f"{zero.anchor_loss:.3f}",
+                f"{zero.mean_loss:.3f}",
+                f"{last.mean_loss:.3f}",
+                f"{reduction:.1f} [{lo:.1f}, {hi:.1f}]",
+            ]
+        )
     write_table(tables / "encoding.tex", header, main_rows)
 
     header = r"""\begin{tabular}{lrrrrrr}
@@ -111,7 +122,9 @@ Dataset & Mean $D$ & Median $D$ & Loss & Mean $D$ & Median $D$ & Loss \\
         row = [dataset]
         for label in ["Context mean", "Zero after scaling"]:
             s = scores.loc[dataset, label]
-            row.extend([f"{s.mean_drift_pct:.1f}", f"{s.median_drift_pct:.1f}", f"{s.mean_loss:.3f}"])
+            row.extend(
+                [f"{s.mean_drift_pct:.1f}", f"{s.median_drift_pct:.1f}", f"{s.mean_loss:.3f}"]
+            )
         extra_rows.append(row)
     write_table(tables / "other_placeholders.tex", header, extra_rows)
 

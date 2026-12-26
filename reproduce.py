@@ -1,12 +1,22 @@
 """Recompute reported summaries and plots from the bundled case-level metrics."""
 
 from pathlib import Path
-import copy, hashlib, json, subprocess, sys, time
+import copy
+import hashlib
+import json
+import subprocess
+import sys
+import time
 import numpy as np
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from case_metrics import summarize_pair, summarize_distribution, summarize_scores, summarize_moirai
+from case_metrics import (
+    summarize_pair,
+    summarize_distribution,
+    summarize_scores,
+    summarize_moirai,
+)
 
 
 def close(actual, expected, path=""):
@@ -105,7 +115,12 @@ def main():
     np.testing.assert_array_equal(corrected["reference"], corrected["corrected"])
     for name, value in updated.items():
         (result / name).write_text(json.dumps(value, indent=2) + "\n")
-    for script in ["report.py", "report_overnight.py", "pause_summary.py", "placeholder_summary.py"]:
+    for script in [
+        "report.py",
+        "report_overnight.py",
+        "pause_summary.py",
+        "placeholder_summary.py",
+    ]:
         subprocess.run([sys.executable, str(ROOT / "src" / script)], cwd=ROOT, check=True)
     from etf_reference import summarize as summarize_etf
 

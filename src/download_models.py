@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Download the three pinned model snapshots and verify every recorded SHA256."""
+
 import argparse
 import hashlib
 import json
@@ -38,16 +39,27 @@ def verify_model(item, model_root):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-root", type=Path, default=ROOT / "models")
-    parser.add_argument("--model", action="append", choices=[
-        "chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"],
-        help="Download/verify only this model; may be repeated. Default: all three")
-    parser.add_argument("--verify-only", action="store_true", help="Read existing assets; never access the network or write model files")
+    parser.add_argument(
+        "--model",
+        action="append",
+        choices=["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"],
+        help="Download/verify only this model; may be repeated. Default: all three",
+    )
+    parser.add_argument(
+        "--verify-only",
+        action="store_true",
+        help="Read existing assets; never access the network or write model files",
+    )
     args = parser.parse_args()
     model_root = args.model_root.expanduser().resolve()
     candidates = manifest_models()
-    if args.model and 'moirai-2.0-R-small' in args.model:
-        candidates.append(json.loads((ROOT/'moirai2_asset_manifest.json').read_text()))
-    selected = [x for x in candidates if args.model is None or x["repository"].split("/")[-1] in args.model]
+    if args.model and "moirai-2.0-R-small" in args.model:
+        candidates.append(json.loads((ROOT / "moirai2_asset_manifest.json").read_text()))
+    selected = [
+        x
+        for x in candidates
+        if args.model is None or x["repository"].split("/")[-1] in args.model
+    ]
     for item in selected:
         directory = model_root / item["repository"].split("/")[-1]
         if not args.verify_only:
@@ -55,17 +67,27 @@ def main():
             for filename, expected in item["files"].items():
                 path = directory / filename
                 if path.exists() and sha256(path) != expected:
-                    raise ValueError(f"Existing model asset differs from the pin: {path}. Use a fresh --model-root.")
+                    raise ValueError(
+                        f"Existing model asset differs from the pin: {path}. Use a fresh --model-root."
+                    )
             missing = [name for name in item["files"] if not (directory / name).is_file()]
             if missing:
                 os.environ.setdefault("HF_HOME", str(model_root / "hf-cache"))
                 from huggingface_hub import snapshot_download
-                snapshot_download(repo_id=item["repository"], revision=item["revision"],
-                                  local_dir=directory, allow_patterns=missing)
+
+                snapshot_download(
+                    repo_id=item["repository"],
+                    revision=item["revision"],
+                    local_dir=directory,
+                    allow_patterns=missing,
+                )
         checked = verify_model(item, model_root)
         if not args.verify_only:
             (directory / "download_manifest.json").write_text(json.dumps(item, indent=2) + "\n")
-        print(f"Verified {checked['repository']} @ {checked['revision']} ({len(checked['files'])} files)", flush=True)
+        print(
+            f"Verified {checked['repository']} @ {checked['revision']} ({len(checked['files'])} files)",
+            flush=True,
+        )
 
 
 if __name__ == "__main__":

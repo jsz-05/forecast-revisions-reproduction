@@ -23,7 +23,9 @@ def timeline():
         )
         ax.text(start + length / 2, y, label, color=ink, ha="center", va="center", fontsize=8.5)
 
-    for y, label in enumerate(["07:00  Longer request", "07:00  After pause", "23:00  Original"]):
+    for y, label in enumerate(
+        ["07:00  Longer request", "07:00  After pause", "23:00  Original"]
+    ):
         ax.text(-23.4, y, label, va="center", fontsize=9, fontweight="bold")
         block(-8.8, y, 8.8, "256 readings", "#26567b", "white", "#26567b")
         if y == 2:

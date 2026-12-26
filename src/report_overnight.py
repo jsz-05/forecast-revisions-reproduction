@@ -1,7 +1,8 @@
 """Exploratory tables and deterministic, quantile-selected paired illustrations."""
 
 from pathlib import Path
-import os, json
+import os
+import json
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/forecast-contracts-mpl")
 import numpy as np
@@ -55,7 +56,15 @@ for model in MODELS:
         )
 table(
     "revision_distribution",
-    ["Model", "Dataset", "Median $D$", "90th pct.", "Pr($D>0.1$)", "Pr($D>0.5$)", "Trimmed mean"],
+    [
+        "Model",
+        "Dataset",
+        "Median $D$",
+        "90th pct.",
+        "Pr($D>0.1$)",
+        "Pr($D>0.5$)",
+        "Trimmed mean",
+    ],
     rows,
 )
 rows = []
@@ -124,7 +133,9 @@ for model in MODELS:
             row.append(f"{pct(d['mean'])} / {pct(d['median'])}")
             mark = (
                 r"$^{\dagger}$"
-                if model == "chronos-bolt-small" and ds == "ETTh2" and setting.startswith("L128")
+                if model == "chronos-bolt-small"
+                and ds == "ETTh2"
+                and setting.startswith("L128")
                 else ""
             )
             row.append(f"{100 * m['relative_change']:+.1f}" + mark + " " + interval(m["ci95"]))
@@ -196,7 +207,11 @@ for ax, i, label in zip(axes, selected, ["Near median revision", "Near 90th perc
     ax.xaxis.set_major_locator(mdates.HourLocator(interval=2))
     ax.xaxis.set_major_formatter(mdates.DateFormatter("%H:%M"))
     ax.scatter(
-        [times[-1], times[-1]], [a[-1, 1], n[-1, 1]], s=15, color=["#2369a3", "#ac491b"], zorder=3
+        [times[-1], times[-1]],
+        [a[-1, 1], n[-1, 1]],
+        s=15,
+        color=["#2369a3", "#ac491b"],
+        zorder=3,
     )
     ax.grid(alpha=0.18)
     examples.append(
