@@ -1,8 +1,8 @@
 {
   ".gitignore": "c677d4e4ad3ffce46f7365cf0bc18e29e8f9968bcebd4154ea0f0f6a60d626e5",
   "EXPERIMENTS.md": "8c6dace355769400915bf9d52320d5edba4c694bbc537f0540331e203bb43300",
-  "README.md": "83b83bac07989799b3fcb151055f8d8da369183ae584da56f8ba54010b2993a1",
-  "RERUN.md": "f1b7ceb7521da6ce1ff8e1e1e48f79a2b88454b1f40d338e47be018485e625cb",
+  "README.md": "480cd0c7e8596958b6b42dc31acdba4504ea785e4617996fbbe39f263ee58b3d",
+  "RERUN.md": "571bda9ee9e7c3945e47b763b43390bf906642ec8bd01588fdc2572300355fa0",
   "asset_manifest.json": "15d33de16c4afbd0196accdd72c0e24077ab0bb8d63cf13d9fd32bdd2a645c17",
   "cached/case_metrics.npz": "37147166504afca506e14108b4dc8e2b4c2fa94f092f5bd5635cf7c3c8ee5179",
   "cached/etf_reference.npz": "1c33dc35c49c86aaa74df66a5929ebc778729821abb9c0bd49ea17a4c9836768",
@@ -41,6 +41,7 @@
   "cached/reported/overnight_analysis.json": "13c8a20e3adeaa4c22431bd465a8166c8c4417e25a40ca13ff003203d14a6b9d",
   "cached/reported/paired_examples.json": "b2fe288398a67360c7014b5a475d9b9ea194f5c46ed7f3ab08d3d902194b9b69",
   "cached/reported/sensitivity.json": "929757a5b23abc0234fe7b1d85574d63847b0896d7678a7d2987e37cb1791192",
+  "docs/paired_examples.png": "586a0b87a4e3bfc24baf037edf4f33b60a356e2bc71d33775f246206c364fecc",
   "minimal_moirai2_reproducer.py": "333f42242cfc0e10639c5aba9fcaea9ce3aaf2c846d8c64a9a07a75780098f89",
   "moirai2_asset_manifest.json": "882764a44eb193a5da27322ce4e8b392dfeaa0422dcdda5affb80a6fe24a874a",
   "provenance/ETT_LICENSE.txt": "83cbb5c31415b1d0ee1d20d35dae3fda3a045b85fae9364cc57facc9cd6e0946",

@@ -1,6 +1,9 @@
 # Rerun inference
 
-Run these commands from the release directory, using Python 3.12. The lock files describe the CPU environments used on macOS. They are not a claim of tested GPU or cross-platform support. Model downloads need network access and several GB of storage. Existing downloads are checked against the pinned hashes.
+First [set up the analysis environment](README.md#reproduce-the-paper) with Python 3.12.
+The three environments below keep Chronos and the two versions of uni2ts separate.
+We tested the lock files on macOS with CPU inference. The models take several GB
+of disk space. Run the commands from the repository root.
 
 ```bash
 python3.12 -m venv .venv-chronos
@@ -20,25 +23,32 @@ python3.12 -m venv .venv-moirai2
   --model-root "$PWD/models"
 ```
 
-Create `.venv-analysis` first using the README instructions. Inference replaces generated files in `results/`, while the supplied numerical reference in `cached/` remains intact. Individual scripts take their inputs from `data/` and put outputs in `results/`. The full runner creates the output directory, prepares all windows, runs the original and exploratory experiments, computes summaries, and performs source/score checks.
+The runner verifies all four model downloads, prepares the windows and
+writes fresh forecasts and scores to `results/`. It leaves `cached/` intact.
+If you run `src/controls.py` or `src/run_robustness.py` on its own, it reuses
+existing forecasts by default. Pass `--refresh` to recompute them.
 
 The financial downloader retrieves the six adjusted-close series for January 2006 through October 2026. A fresh response can differ from the study's November 13 archive. The provenance manifest records the original hash, dates, and vendor source. To use an independently held copy of that archive, place its panel at `data/etf_panel.csv` and skip `download_etf.py`. Its columns must include `date`, `symbol`, and `adj_close`. The original panel hash is `aae7c5f8aeff9ec0d250a3da2c0bd6679e24dbdb3fa94e6a837df39927f9e427`. The source CSVs and model weights are not included in the release.
 
-The array-orientation check needs neither benchmark data nor weights:
+## Check the Moirai-2 input shape
+
+This example runs without a dataset or model weights.
 
 ```bash
 .venv-moirai2/bin/python minimal_moirai2_reproducer.py
 ```
 
-After downloading the Moirai-2 weights, the same script can also check the three prediction routes:
+With weights installed, compare the GluonTS, original array and corrected array forecasts.
 
 ```bash
 .venv-moirai2/bin/python minimal_moirai2_reproducer.py --model-root models
 ```
 
-The full runner uses separate environments because Chronos and uni2ts have different dependency requirements. `FORECAST_MODEL_ROOT` and `MOIRAI2_MODEL_ROOT` can point individual inference scripts to an existing model cache. The runner sets both from `--model-root`.
+`FORECAST_MODEL_ROOT` and `MOIRAI2_MODEL_ROOT` can point individual inference scripts to an existing model cache. The runner sets both from `--model-root`.
 
-To export scored cases from a completed rerun without overwriting the supplied reference, use:
+## Export fresh scores
+
+Keep the original scores for comparison by writing the export to a separate folder.
 
 ```bash
 .venv-analysis/bin/python src/export_scores.py --output output/new_case_scores
