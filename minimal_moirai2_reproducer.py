@@ -22,37 +22,43 @@ import numpy as np
 from uni2ts.transform.imputation import CausalMeanImputation
 from gluonts.transform.feature import CausalMeanValueImputation
 
-p = argparse.ArgumentParser(description=__doc__)
-p.add_argument("--model-root", type=Path)
-a = p.parse_args()
-history = np.r_[np.arange(256, dtype=np.float32), np.full(8, np.nan, dtype=np.float32)]
-matrix = history[:, None]
-array_values = CausalMeanImputation()(matrix.copy())
-corrected_values = CausalMeanImputation()(matrix.T.copy()).T
-gluonts_values = CausalMeanValueImputation()(history.copy())[:, None]
-assert np.array_equal(corrected_values, gluonts_values)
-assert np.all(array_values[-8:] == 0)
-out = {
-    "array_tail": array_values[-8:, 0].tolist(),
-    "corrected_tail": corrected_values[-8:, 0].tolist(),
-    "corrected_matches_gluonts": True,
-}
-if a.model_root:
-    from moirai2_predictor import Moirai2Predictor
 
-    pipe = Moirai2Predictor(a.model_root)
-    x = history[None]
-    corrected = pipe.predict(x, 8, interface="corrected_array")
-    reference = pipe.predict(x, 8, interface="gluonts")
-    original = pipe.predict(x, 8, interface="array")
-    error = float(np.abs(corrected - reference).max())
-    assert error < 1e-4
-    out.update(
-        {
-            "corrected_forecast_max_error_vs_gluonts": error,
-            "original_array_forecast_max_error_vs_gluonts": float(
-                np.abs(original - reference).max()
-            ),
-        }
-    )
-print(json.dumps(out, indent=2))
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model-root", type=Path)
+    args = parser.parse_args()
+    history = np.r_[np.arange(256, dtype=np.float32), np.full(8, np.nan, dtype=np.float32)]
+    matrix = history[:, None]
+    array_values = CausalMeanImputation()(matrix.copy())
+    corrected_values = CausalMeanImputation()(matrix.T.copy()).T
+    gluonts_values = CausalMeanValueImputation()(history.copy())[:, None]
+    assert np.array_equal(corrected_values, gluonts_values)
+    assert np.all(array_values[-8:] == 0)
+    out = {
+        "array_tail": array_values[-8:, 0].tolist(),
+        "corrected_tail": corrected_values[-8:, 0].tolist(),
+        "corrected_matches_gluonts": True,
+    }
+    if args.model_root:
+        from moirai2_predictor import Moirai2Predictor
+
+        pipe = Moirai2Predictor(args.model_root)
+        x = history[None]
+        corrected = pipe.predict(x, 8, interface="corrected_array")
+        reference = pipe.predict(x, 8, interface="gluonts")
+        original = pipe.predict(x, 8, interface="array")
+        error = float(np.abs(corrected - reference).max())
+        assert error < 1e-4
+        out.update(
+            {
+                "corrected_forecast_max_error_vs_gluonts": error,
+                "original_array_forecast_max_error_vs_gluonts": float(
+                    np.abs(original - reference).max()
+                ),
+            }
+        )
+    print(json.dumps(out, indent=2))
+
+
+if __name__ == "__main__":
+    main()
