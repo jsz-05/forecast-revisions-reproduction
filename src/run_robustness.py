@@ -14,6 +14,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
     parser.add_argument("--study", choices=["air", "config"], required=True)
+    parser.add_argument("--refresh", action="store_true", help="Recompute existing forecasts")
     args = parser.parse_args()
     if args.model == "moirai-2.0-R-small":
         from moirai2_predictor import Moirai2Predictor
@@ -40,7 +41,7 @@ def main():
             / "results"
             / f"overnight_{args.study}_{args.model}_L{length}_H{horizon}_g{gap}.npz"
         )
-        if path.exists():
+        if path.exists() and not args.refresh:
             print("Reusing", path.name, flush=True)
             continue
         history = data["context"][rows, -length:]

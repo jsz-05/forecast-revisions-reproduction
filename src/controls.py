@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", required=True)
+    parser.add_argument("--refresh", action="store_true", help="Recompute existing forecasts")
     args = parser.parse_args()
     meta = pd.read_csv(ROOT / "data/windows.csv")
     data = np.load(ROOT / "data/windows.npz")
@@ -30,7 +31,7 @@ def main():
         modes.extend(["masked_mean", "masked_forward_fill"])
     for mode in modes:
         dest = ROOT / "results" / f"control_{args.model}_{mode}.npz"
-        if dest.exists():
+        if dest.exists() and not args.refresh:
             print("reusing", dest.name, flush=True)
             continue
         if mode in ["forward_fill", "masked_forward_fill"]:

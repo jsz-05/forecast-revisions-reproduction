@@ -1,150 +1,78 @@
-"""Post-hoc replication using the newer model's unmodified public predict API."""
+"""Run the Moirai-2 comparison through either of its two public interfaces."""
 
-from pathlib import Path
-import os
-import sys
-import json
-import time
 import argparse
+import json
+from functools import partial
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-vendor = ROOT / "vendor/uni2ts2"
-if vendor.exists():
-    sys.path.insert(0, str(vendor))
-os.environ["HF_HUB_OFFLINE"] = "1"
-os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import numpy as np
 import pandas as pd
-import torch
-from scipy.stats import norm
-from uni2ts.model.moirai2 import Moirai2Module, Moirai2Forecast
 
-torch.set_num_threads(4)
-torch.manual_seed(20261118)
-module = (
-    Moirai2Module.from_pretrained(
-        str(Path(os.environ.get("MOIRAI2_MODEL_ROOT", ROOT / "models")) / "moirai-2.0-R-small")
+from moirai2_predictor import Moirai2Predictor
+from oracle import run_gaussian_check
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def check_predictions(predict, history):
+    paused = np.pad(history, ((0, 0), (0, 8)), constant_values=np.nan)
+    reference = predict(paused, 8)
+    repeated = predict(paused, 8)
+    single = predict(paused, 8, batch=1)
+    rescaled = (predict(paused * 2 + 37, 8) - 37) / 2
+    checks = {
+        "repeat_error": float(abs(reference - repeated).max()),
+        "batch_error": float(abs(reference - single).max()),
+        "affine_error": float(abs(reference - rescaled).max()),
+    }
+    assert checks["repeat_error"] == 0 and checks["batch_error"] < 1e-3
+    return checks
+
+
+def forecast_controls(predict, history, targets):
+    original = predict(history, 16)
+    tails = {
+        "8": np.full((len(history), 8), np.nan, dtype=np.float32),
+        "forward_fill": np.repeat(history[:, -1:], 8, axis=1),
+        "median_fill": original[:, :8, 1],
+        "fresh": targets[:, :8],
+    }
+    forecasts = {"0": original}
+    for name, tail in tails.items():
+        forecasts[name] = predict(np.concatenate([history, tail], axis=1), 8)
+    return forecasts
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--interface", choices=["array", "gluonts"], default="gluonts")
+    args = parser.parse_args()
+    tag = "moirai2" if args.interface == "gluonts" else "moirai2_public_array"
+    model = Moirai2Predictor()
+    predict = partial(model.predict, interface=args.interface)
+    windows = pd.read_csv(ROOT / "data/windows.csv")
+    with np.load(ROOT / "data/windows.npz") as data:
+        history, targets = data["context"], data["target"]
+
+    dev = np.concatenate(
+        [
+            np.flatnonzero(windows.scope.eq("dev") & windows.dataset.eq(dataset))[:2]
+            for dataset in ["ETF", "ETTh1", "ETTh2"]
+        ]
     )
-    .cpu()
-    .eval()
-)
-p = argparse.ArgumentParser()
-p.add_argument("--interface", choices=["array", "gluonts"], default="gluonts")
-args = p.parse_args()
-tag = "moirai2" if args.interface == "gluonts" else "moirai2_public_array"
-taus = np.array([0.1, 0.5, 0.9])
-idx = [module.quantile_levels.index(t) for t in taus]
+    checks = check_predictions(predict, history[dev])
+    checks.update(interface=args.interface, patch_size=model.module.patch_size)
+    results = ROOT / "results"
+    (results / f"{tag}_checks.json").write_text(json.dumps(checks, indent=2) + "\n")
+    print(checks, flush=True)
 
-
-def predict(x, h, batch=64):
-    model = (
-        Moirai2Forecast(
-            prediction_length=h,
-            context_length=x.shape[1],
-            target_dim=1,
-            feat_dynamic_real_dim=0,
-            past_feat_dynamic_real_dim=0,
-            module=module,
-        )
-        .cpu()
-        .eval()
+    rows = np.flatnonzero(windows.scope.eq("test"))
+    forecasts = forecast_controls(predict, history[rows], targets[rows])
+    np.savez_compressed(
+        results / f"replication_{tag}.npz", rows=rows, taus=model.taus, **forecasts
     )
-    arr = []
-    for i in range(0, len(x), batch):
-        # Copy each array because public preprocessing is allowed to mutate its input.
-        with torch.inference_mode():
-            if args.interface == "array":
-                q = model.predict([v[:, None].copy() for v in x[i : i + batch]])
-            else:
-                transform = model.get_default_transform()
-                entries = [
-                    {"target": v.copy(), "start": pd.Period("2000-01-01", freq="D")}
-                    for v in x[i : i + batch]
-                ]
-                transformed = list(transform.apply(entries, is_train=False))
-                target = torch.tensor(
-                    np.array([d["target"].T for d in transformed]), dtype=torch.float32
-                )
-                observed = torch.tensor(
-                    np.array([d["observed_target"].T for d in transformed]), dtype=torch.bool
-                )
-                q = model(
-                    past_target=target,
-                    past_observed_target=observed,
-                    past_is_pad=torch.zeros(target.shape[:2], dtype=torch.bool),
-                ).numpy()
-        if q.ndim == 4:
-            q = q[..., 0]
-        arr.append(q[:, idx].transpose(0, 2, 1))
-    out = np.concatenate(arr)
-    assert out.shape == (len(x), h, 3) and np.isfinite(out).all()
-    return out
+    run_gaussian_check(predict, model.taus, tag, include_regret=False)
 
 
-m = pd.read_csv(ROOT / "data/windows.csv")
-z = np.load(ROOT / "data/windows.npz")
-dev = np.concatenate(
-    [
-        np.flatnonzero(m.scope.eq("dev") & m.dataset.eq(ds))[:2]
-        for ds in ["ETF", "ETTh1", "ETTh2"]
-    ]
-)
-xx = np.pad(z["context"][dev], ((0, 0), (0, 8)), constant_values=np.nan)
-q = predict(xx, 8)
-repeat = predict(xx, 8)
-single = predict(xx, 8, 1)
-affine = (predict(xx * 2 + 37, 8) - 37) / 2
-checks = {
-    "repeat_error": float(abs(q - repeat).max()),
-    "batch_error": float(abs(q - single).max()),
-    "affine_error": float(abs(q - affine).max()),
-    "interface": args.interface,
-    "patch_size": module.patch_size,
-}
-assert checks["repeat_error"] == 0 and checks["batch_error"] < 1e-3
-(ROOT / "results" / f"{tag}_checks.json").write_text(json.dumps(checks, indent=2) + "\n")
-print(checks, flush=True)
-rows = np.flatnonzero(m.scope.eq("test"))
-x = z["context"][rows]
-y = z["target"][rows]
-out = {}
-start = time.perf_counter()
-out["0"] = predict(x, 16)
-for mode in ["8", "forward_fill", "median_fill", "fresh"]:
-    if mode == "8":
-        tail = np.full((len(x), 8), np.nan, dtype="float32")
-    elif mode == "forward_fill":
-        tail = np.repeat(x[:, -1:], 8, 1)
-    elif mode == "median_fill":
-        tail = out["0"][:, :8, 1]
-    else:
-        tail = y[:, :8]
-    out[mode] = predict(np.concatenate([x, tail], axis=1), 8)
-    print(mode, round(time.perf_counter() - start, 2), flush=True)
-np.savez_compressed(ROOT / "results" / f"replication_{tag}.npz", rows=rows, taus=taus, **out)
-rng = np.random.default_rng(2026111801)
-x = np.cumsum(rng.normal(size=(512, 256)), axis=1)
-x = (x - x[:, -1:] + 100).astype("float32")
-a = predict(x, 16)[:, -1]
-b = predict(np.pad(x, ((0, 0), (0, 8)), constant_values=np.nan), 8)[:, -1]
-
-
-def expected(q):
-    zz = (q - 100) / 4
-    return (4 * norm.pdf(zz) + (q - 100) * (norm.cdf(zz) - taus)).mean(-1)
-
-
-aa = expected(a)
-bb = expected(b)
-inds = rng.integers(0, len(x), size=(2000, len(x)))
-res = {
-    "contexts": 512,
-    "oracle_expected_pinball": float(expected(100 + 4 * norm.ppf(taus))),
-    "anchor_expected_pinball": float(aa.mean()),
-    "native_expected_pinball": float(bb.mean()),
-    "native_minus_anchor": float((bb - aa).mean()),
-    "ci95": np.quantile((bb - aa)[inds].mean(1), [0.025, 0.975]).tolist(),
-}
-np.savez_compressed(ROOT / "results" / f"oracle_{tag}.npz", context=x, original=a, native=b)
-(ROOT / "results" / f"oracle_{tag}.json").write_text(json.dumps(res, indent=2) + "\n")
-print(res, flush=True)
+if __name__ == "__main__":
+    main()
