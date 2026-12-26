@@ -1,9 +1,11 @@
 """Compare each fill rule with the original forecast at step 16."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from analyze_gaps import MODELS, pair_summary
 
 ROOT = Path(__file__).resolve().parents[1]

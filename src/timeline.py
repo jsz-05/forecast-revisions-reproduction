@@ -1,7 +1,7 @@
 """Draw the two original requests and the longer request on the same clock."""
 
-from matplotlib.patches import Rectangle
 import matplotlib.pyplot as plt
+from matplotlib.patches import Rectangle
 
 
 def timeline():

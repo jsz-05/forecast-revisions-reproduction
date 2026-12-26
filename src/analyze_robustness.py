@@ -1,10 +1,12 @@
 """Replay all exploratory breadth checks and primary case-distribution summaries."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from analyze_gaps import pinball, block_indices
+
+from analyze_gaps import block_indices, pinball
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"]

@@ -1,21 +1,16 @@
 """Rebuild paper tables and figures from the released scores, without model weights."""
 
-from copy import deepcopy
 import hashlib
 import json
 import subprocess
 import sys
 import time
+from copy import deepcopy
 from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parent
-CACHE = ROOT / "cached"
-RESULTS = ROOT / "results"
-TOLERANCE = {"rtol": 1e-12, "atol": 1e-12}
-
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from case_metrics import (
     summarize_distribution,
     summarize_moirai,
@@ -24,6 +19,11 @@ from case_metrics import (
 )
 from etf_reference import summarize as summarize_etf
 from oracle import expected_loss
+
+ROOT = Path(__file__).resolve().parent
+CACHE = ROOT / "cached"
+RESULTS = ROOT / "results"
+TOLERANCE = {"rtol": 1e-12, "atol": 1e-12}
 
 
 def verify_release():

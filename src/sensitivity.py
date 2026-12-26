@@ -1,9 +1,11 @@
 """Recompute loss and drift by series and by bootstrap block length."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from analyze_gaps import MODELS, pair_summary
 
 ROOT = Path(__file__).resolve().parents[1]

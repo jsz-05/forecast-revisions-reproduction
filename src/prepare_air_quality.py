@@ -1,10 +1,11 @@
 """Construct the fixed external-domain cohort without inspecting any forecasts."""
 
-from pathlib import Path
-from io import BytesIO
-import zipfile
 import hashlib
 import json
+import zipfile
+from io import BytesIO
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 

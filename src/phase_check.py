@@ -1,9 +1,11 @@
 """Input-only pause-length sweep on fixed development histories."""
 
-from pathlib import Path
 import argparse
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from predictor import Predictor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +28,7 @@ def main():
     out = {}
     for patch in [8, 16, 32] if args.model.startswith("moirai") else [16]:
         model.patch = patch
-        for g in range(0, 25):
+        for g in range(25):
             paused = np.pad(history, ((0, 0), (0, g)), constant_values=np.nan)
             q = model.predict(paused, 32 - g)[:, -1]
             out[f"p{patch}_g{g}"] = q

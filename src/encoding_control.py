@@ -1,10 +1,12 @@
 """Measure the effect of zeroing missing coordinates after scaling."""
 
-from pathlib import Path
 import json
 import time
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from predictor import Predictor
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -36,7 +38,9 @@ def main():
         "native_terminal_drift": float(abs(original[:, -1] - base[:, -1]).mean()),
         "neutral_terminal_drift": float(abs(neutral[:, -1] - base[:, -1]).mean()),
         "intervention": "unobserved normalized coordinates set to zero at in_proj, including automatic left padding",
-        "chronology": "Mechanistic follow-up after held-out native forecasts and placeholder-control results. No fitting or threshold selection.",
+        "chronology": (
+            "Tested after the held-out and placeholder runs. No fitting or threshold selection."
+        ),
     }
     assert report["fully_observed_max_change"] < 1e-4
     assert report["neutral_affine_error"] < 1e-3

@@ -1,15 +1,17 @@
 """Compare analytic quantiles/CDF with the vendor's own distribution sampler."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import torch
 from uni2ts.model.moirai import MoiraiForecast
-from predictor import Predictor
-from moirai_adapter import compact_distribution
-from moirai_distribution import quantiles, cdf
+
 from distribution_parameters import parameters
+from moirai_adapter import compact_distribution
+from moirai_distribution import cdf, quantiles
+from predictor import Predictor
 
 ROOT = Path(__file__).resolve().parents[1]
 

@@ -1,8 +1,9 @@
 """Independent checks of source windows, cached forecasts, and reported scores."""
 
-from pathlib import Path
-import json
 import hashlib
+import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 from scipy.integrate import quad
@@ -111,12 +112,17 @@ def main():
             np.testing.assert_array_equal(p["rows"], rows)
             assert p["quantiles"].shape == (4388, 8, 3) and np.isfinite(p["quantiles"]).all()
             assert np.all(p["quantiles"][:, :, 2] > p["quantiles"][:, :, 0])
-    # Check exact expected pinball expression by numerical integration, independently.
+
+    # Integrate the pinball loss directly to check the Gaussian formula.
+    def weighted_loss(y, level, quantile):
+        return (level - (y < quantile)) * (y - quantile) * norm.pdf(y, 100, 4)
+
     for tau, q in zip([0.1, 0.5, 0.9], [91.0, 101.0, 110.0]):
         integral = quad(
-            lambda yy: (tau - (yy < q)) * (yy - q) * norm.pdf(yy, 100, 4),
+            weighted_loss,
             60,
             140,
+            args=(tau, q),
             points=[q],
             epsabs=1e-10,
         )[0]

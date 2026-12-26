@@ -1,12 +1,13 @@
 """Common deterministic, univariate prediction adapter for three pinned models."""
 
-from pathlib import Path
 import os
+from pathlib import Path
 
 os.environ["HF_HUB_OFFLINE"] = "1"
 os.environ["TOKENIZERS_PARALLELISM"] = "false"
 import numpy as np
 import torch
+
 from distribution_parameters import parameters
 
 
@@ -44,6 +45,7 @@ class Predictor:
         assert x.ndim == 2 and x.shape == observed.shape and np.isfinite(x[observed]).all()
         if self.name.startswith("moirai"):
             from uni2ts.model.moirai import MoiraiForecast
+
             from moirai_adapter import compact_distribution
             from moirai_distribution import quantiles
 
@@ -71,6 +73,7 @@ class Predictor:
             with torch.inference_mode():
                 if self.name.startswith("moirai"):
                     from contextlib import nullcontext
+
                     from missing_encoding import neutral_missing_coordinates
 
                     cm = (

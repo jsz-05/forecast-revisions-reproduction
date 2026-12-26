@@ -1,22 +1,21 @@
 """Pinned Moirai-2 prediction routes and a minimal array-shape repair."""
 
-from pathlib import Path
-from contextlib import nullcontext
-from unittest.mock import patch
 import os
 import sys
+from contextlib import nullcontext
+from pathlib import Path
+from unittest.mock import patch
 
-ROOT = Path(__file__).resolve().parents[1]
-vendor = ROOT / "vendor/uni2ts2"
-if vendor.exists():
-    sys.path.insert(0, str(vendor))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor" / "uni2ts2"))
 os.environ["HF_HUB_OFFLINE"] = "1"
 
 import numpy as np
 import pandas as pd
 import torch
-from uni2ts.model.moirai2 import Moirai2Module, Moirai2Forecast
+from uni2ts.model.moirai2 import Moirai2Forecast, Moirai2Module
 from uni2ts.transform.imputation import CausalMeanImputation
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class TimeFirstCausalMean:

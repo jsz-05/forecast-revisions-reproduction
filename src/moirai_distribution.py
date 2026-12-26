@@ -2,7 +2,7 @@
 
 import numpy as np
 from scipy.special import expit
-from scipy.stats import norm, t, nbinom
+from scipy.stats import nbinom, norm, t
 
 
 def cdf(parameters, x):

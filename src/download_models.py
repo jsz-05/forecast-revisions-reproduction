@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Download the three pinned model snapshots and verify every recorded SHA256."""
+"""Download model snapshots and verify their files against the recorded hashes."""
 
 import argparse
 import hashlib
@@ -43,7 +42,7 @@ def main():
         "--model",
         action="append",
         choices=["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"],
-        help="Download/verify only this model; may be repeated. Default: all three",
+        help="Download/verify only this model; may be repeated. Defaults to Chronos-2, Chronos-Bolt and Moirai-1.1.",
     )
     parser.add_argument(
         "--verify-only",

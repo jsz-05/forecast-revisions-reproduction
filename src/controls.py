@@ -1,12 +1,14 @@
 """Locked g=8 comparators, with extra observations only in the fresh-data arm."""
 
-from pathlib import Path
 import argparse
-import time
-import json
 import hashlib
+import json
+import time
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from predictor import Predictor
 
 ROOT = Path(__file__).resolve().parents[1]

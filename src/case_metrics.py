@@ -6,7 +6,8 @@ only errors, interval changes, coverage indicators, and anonymous date labels.
 
 import numpy as np
 import pandas as pd
-from analyze_gaps import pinball, block_indices, describe
+
+from analyze_gaps import block_indices, describe, pinball
 
 
 def pair_metrics(old, new, y, meta):

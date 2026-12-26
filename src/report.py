@@ -1,17 +1,19 @@
 """Render paper tables and vector figures exclusively from cached experiment data."""
 
-from pathlib import Path
+import json
 import os
+from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/forecast-contracts-mpl")
-import json
-import numpy as np
+
 import matplotlib
+import numpy as np
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from timeline import timeline
+
 from analyze_gaps import MODELS
+from timeline import timeline
 
 ROOT = Path(__file__).resolve().parents[1]
 FIG = ROOT / "output/figures"

@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 def predict(study):
     """Rerun Moirai-1.1 on the same weekly ETF histories in both coordinates."""
     import pandas as pd
+
     from predictor import Predictor
 
     rows = pd.read_csv(study / "data/windows.csv")

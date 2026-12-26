@@ -1,9 +1,10 @@
 """Download two public benchmark CSVs from the dataset authors."""
 
-from pathlib import Path
-import requests
 import hashlib
 import json
+from pathlib import Path
+
+import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 

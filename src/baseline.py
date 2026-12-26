@@ -1,6 +1,7 @@
 """Horizon-independent empirical increment and seasonal-residual forecasts."""
 
 from pathlib import Path
+
 import numpy as np
 import pandas as pd
 

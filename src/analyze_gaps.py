@@ -1,7 +1,8 @@
 """Compare original and revised forecasts at matching target times."""
 
-from pathlib import Path
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 

@@ -1,9 +1,10 @@
 """Check shorter histories, longer forecasts and the air-quality data."""
 
-from pathlib import Path
 import argparse
-import time
 import json
+import time
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 

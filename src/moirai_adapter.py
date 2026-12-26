@@ -13,17 +13,16 @@ Independent vendor-law checks are provided in src/moirai_sample_check.py.
 import os
 from pathlib import Path
 
-
-ROOT = Path(__file__).resolve().parents[1]
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
-os.environ.setdefault("HF_HOME", str(ROOT / "models" / "hf-cache"))
+os.environ.setdefault(
+    "HF_HOME", str(Path(__file__).resolve().parents[1] / "models" / "hf-cache")
+)
 
 import torch
 from torch.distributions import Categorical, LogNormal, Normal, StudentT
 from uni2ts.distribution._base import AffineTransformed
 from uni2ts.distribution.mixture import Mixture
 from uni2ts.distribution.negative_binomial import NegativeBinomial
-
 
 COMPONENT_PARAMS = {
     StudentT: ("df", "loc", "scale"),

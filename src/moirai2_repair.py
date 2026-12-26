@@ -1,16 +1,18 @@
 """A two-transpose array-path correction; no checkpoint or observation-mask edits."""
 
-from moirai2_predictor import Moirai2Predictor, TimeFirstCausalMean, ROOT
-from uni2ts.transform.imputation import CausalMeanImputation
-from gluonts.transform.feature import CausalMeanValueImputation
 import json
+
 import numpy as np
 import pandas as pd
-from uni2ts.model.moirai2 import Moirai2Forecast
+from gluonts.transform.feature import CausalMeanValueImputation
+
+from moirai2_predictor import ROOT, Moirai2Predictor, TimeFirstCausalMean
 
 
 def official_forecasts(pipe, histories, horizon):
     """Check the public GluonTS predictor independently of the batched adapter."""
+    from uni2ts.model.moirai2 import Moirai2Forecast
+
     model = (
         Moirai2Forecast(
             prediction_length=horizon,
@@ -31,6 +33,8 @@ def official_forecasts(pipe, histories, horizon):
 
 
 def main():
+    from uni2ts.transform.imputation import CausalMeanImputation
+
     x = np.r_[np.arange(256, dtype=np.float32), np.full(8, np.nan, dtype=np.float32)]
     wrong = CausalMeanImputation()(x[:, None].copy())[:, 0]
     fixed = TimeFirstCausalMean()(x[:, None].copy())[:, 0]

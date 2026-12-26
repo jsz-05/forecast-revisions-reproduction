@@ -1,11 +1,13 @@
 """Export scored cases from a completed experiment for data-free numerical replay."""
 
-from pathlib import Path
 import argparse
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-from case_metrics import pair_metrics, distribution_metrics, score_metrics, moirai_metrics
+
+from case_metrics import distribution_metrics, moirai_metrics, pair_metrics, score_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 MODELS = ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base", "moirai-2.0-R-small"]
@@ -99,7 +101,7 @@ def main():
                     block=b,
                     select=["pinball_relative_change", "quantile_drift_width", "alert_flip"],
                 )
-            for pos, (series, g) in enumerate(m.groupby("series")):
+            for pos, (series, _) in enumerate(m.groupby("series")):
                 j = mm.dataset.eq(ds).to_numpy() & mm.series.eq(series).to_numpy()
                 add(
                     "pair_series",

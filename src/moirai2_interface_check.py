@@ -1,21 +1,20 @@
 """Check public interface preprocessing and official predictor equivalence."""
 
-from pathlib import Path
-import sys
-import os
 import json
+import os
+import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[1]
-vendor = ROOT / "vendor/uni2ts2"
-if vendor.exists():
-    sys.path.insert(0, str(vendor))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "vendor" / "uni2ts2"))
 os.environ["HF_HUB_OFFLINE"] = "1"
-import torch
 import numpy as np
 import pandas as pd
-from uni2ts.model.moirai2 import Moirai2Module, Moirai2Forecast
-from uni2ts.transform.imputation import CausalMeanImputation
+import torch
 from gluonts.transform.feature import CausalMeanValueImputation
+from uni2ts.model.moirai2 import Moirai2Forecast, Moirai2Module
+from uni2ts.transform.imputation import CausalMeanImputation
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 def main():

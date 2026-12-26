@@ -1,13 +1,14 @@
 """Archive public Yahoo daily data and prepare a transparent ETF wealth panel."""
 
-from pathlib import Path
 import argparse
-from datetime import datetime, timezone
 import hashlib
 import json
-import requests
-import pandas as pd
+from datetime import datetime, timezone
+from pathlib import Path
+
 import numpy as np
+import pandas as pd
+import requests
 
 ROOT = Path(__file__).resolve().parents[1]
 SYMBOLS = ["SPY", "IWM", "QQQ", "EFA", "EEM", "XLF"]

@@ -1,17 +1,18 @@
 """Exploratory tables and deterministic, quantile-selected paired illustrations."""
 
-from pathlib import Path
-import os
 import json
+import os
+from pathlib import Path
 
 os.environ.setdefault("MPLCONFIGDIR", "/tmp/forecast-contracts-mpl")
+import matplotlib
 import numpy as np
 import pandas as pd
-import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
+import matplotlib.pyplot as plt
+
 from analyze_robustness import MODELS
 
 ROOT = Path(__file__).resolve().parents[1]

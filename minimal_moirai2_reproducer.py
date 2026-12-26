@@ -8,19 +8,16 @@ The model root must contain Salesforce/moirai-2.0-R-small files in the
 moirai-2.0-R-small subdirectory. See the pinned revision in the asset manifest.
 """
 
-from pathlib import Path
 import argparse
 import json
 import sys
+from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent
-sys.path.insert(0, str(ROOT / "src"))
-vendor = ROOT / "vendor/uni2ts2"
-if vendor.exists():
-    sys.path.insert(0, str(vendor))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
+sys.path.insert(0, str(Path(__file__).resolve().parent / "vendor" / "uni2ts2"))
 import numpy as np
-from uni2ts.transform.imputation import CausalMeanImputation
 from gluonts.transform.feature import CausalMeanValueImputation
+from uni2ts.transform.imputation import CausalMeanImputation
 
 
 def main():

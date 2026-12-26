@@ -1,10 +1,12 @@
 """Input-only mathematical, timestamp, and adapter checks on development rows."""
 
-from pathlib import Path
 import argparse
 import json
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
+
 from predictor import Predictor
 
 ROOT = Path(__file__).resolve().parents[1]
