@@ -12,7 +12,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.dates as mdates
-from analyze_overnight import MODELS
+from analyze_robustness import MODELS
 
 ROOT = Path(__file__).resolve().parents[1]
 GEN = ROOT / "output/tables"

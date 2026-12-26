@@ -65,7 +65,7 @@ def main():
             for file in (ROOT / "results").glob(f"overnight_*_{model}_*.npz"):
                 file.unlink()
             for study in ["air", "config"]:
-                run("src/run_overnight.py", "--model", model, "--study", study, python=python)
+                run("src/run_robustness.py", "--model", model, "--study", study, python=python)
         run("src/encoding_control.py", python=args.moirai_python)
         run("src/etf_reference.py", "--infer", python=args.moirai_python)
         run("src/moirai_sample_check.py", python=args.moirai_python)
@@ -96,7 +96,7 @@ def main():
                 file.unlink()
             for study in ["air", "config"]:
                 run(
-                    "src/run_overnight.py",
+                    "src/run_robustness.py",
                     "--model",
                     "moirai-2.0-R-small",
                     "--study",
@@ -122,9 +122,9 @@ def main():
         "analyze_controls.py",
         "sensitivity.py",
         "analyze_moirai2.py",
-        "analyze_overnight.py",
+        "analyze_robustness.py",
         "audit.py",
-        "audit_overnight.py",
+        "audit_robustness.py",
     ]:
         run("src/" + script)
     print(

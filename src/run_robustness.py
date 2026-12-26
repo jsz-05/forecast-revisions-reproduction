@@ -1,4 +1,4 @@
-"""Fixed exploratory breadth checks; writes every declared configuration."""
+"""Check shorter histories, longer forecasts and the air-quality data."""
 
 from pathlib import Path
 import argparse
@@ -31,6 +31,7 @@ else:
     rows = np.flatnonzero(meta.scope.eq("test"))
     settings = [(128, 16, 8), (256, 32, 16)]
 for length, horizon, gap in settings:
+    # Keep the filenames used by the released score archive.
     path = ROOT / "results" / f"overnight_{a.study}_{a.model}_L{length}_H{horizon}_g{gap}.npz"
     if path.exists():
         print("Reusing", path.name, flush=True)

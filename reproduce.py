@@ -117,7 +117,7 @@ def main():
         (result / name).write_text(json.dumps(value, indent=2) + "\n")
     for script in [
         "report.py",
-        "report_overnight.py",
+        "report_robustness.py",
         "pause_summary.py",
         "placeholder_summary.py",
     ]:
