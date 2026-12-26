@@ -1,4 +1,4 @@
-"""Paired, synchronized-date evaluation of the locked scheduled-pause protocol."""
+"""Compare original and revised forecasts at matching target times."""
 
 from pathlib import Path
 import json
@@ -11,128 +11,138 @@ MODELS = ["chronos-2", "chronos-bolt-small", "moirai-1.1-R-base"]
 
 
 def pinball(q, y):
+    """Average the 10th, 50th and 90th percentile losses at each target."""
     e = y[..., None] - q
     return np.maximum(TAUS * e, (TAUS - 1) * e).mean(-1)
 
 
 def block_indices(n, block, seed=20261118, reps=2000):
+    """Sample blocks of consecutive dates, wrapping from the last date to the first."""
     rng = np.random.default_rng(seed)
     start = rng.integers(0, n, size=(reps, int(np.ceil(n / block))))
     return ((start[:, :, None] + np.arange(block)) % n).reshape(reps, -1)[:, :n]
 
 
 def describe(values, meta, indices):
-    v = (
+    """Average within each date first so a date with more series gets the same weight."""
+    daily = (
         pd.DataFrame({"origin": meta.origin.to_numpy(), "value": values})
         .groupby("origin", sort=True)
         .value.mean()
         .to_numpy()
     )
     return {
-        "mean": float(v.mean()),
-        "ci95": np.quantile(v[indices].mean(1), [0.025, 0.975]).tolist(),
+        "mean": float(daily.mean()),
+        "ci95": np.quantile(daily[indices].mean(1), [0.025, 0.975]).tolist(),
     }
 
 
 def pair_summary(old, new, y, meta, block):
-    # terminal target, or mean over common target timestamps
+    """Score one terminal target or a sequence shared by both forecasts."""
     if old.ndim == 2:
         old = old[:, None, :]
         new = new[:, None, :]
         y = y[:, None]
     scale = meta.scale.to_numpy()[:, None]
-    oldloss = (pinball(old, y) / scale).mean(1)
-    newloss = (pinball(new, y) / scale).mean(1)
+    original_loss = (pinball(old, y) / scale).mean(1)
+    revised_loss = (pinball(new, y) / scale).mean(1)
     width = old[:, :, 2] - old[:, :, 0]
-    newwidth = new[:, :, 2] - new[:, :, 0]
-    if np.any(width <= 0) or np.any(newwidth < 0):
+    revised_width = new[:, :, 2] - new[:, :, 0]
+    if np.any(width <= 0) or np.any(revised_width < 0):
         raise ValueError("Nonpositive interval width")
-    inds = block_indices(meta.origin.nunique(), block)
+    draws = block_indices(meta.origin.nunique(), block)
     result = {}
     result["quantile_drift_width"] = describe(
-        abs(new - old).mean((1, 2)) / width.mean(1), meta, inds
+        abs(new - old).mean((1, 2)) / width.mean(1), meta, draws
     )
     result["median_drift_width"] = describe(
-        abs(new[:, :, 1] - old[:, :, 1]).mean(1) / width.mean(1), meta, inds
+        abs(new[:, :, 1] - old[:, :, 1]).mean(1) / width.mean(1), meta, draws
     )
-    result["width_ratio"] = describe(newwidth.mean(1) / width.mean(1), meta, inds)
-    result["pinball_original"] = describe(oldloss, meta, inds)
-    result["pinball_native"] = describe(newloss, meta, inds)
-    result["pinball_difference"] = describe(newloss - oldloss, meta, inds)
-    dat = (
-        pd.DataFrame({"origin": meta.origin.to_numpy(), "old": oldloss, "new": newloss})
+    result["width_ratio"] = describe(revised_width.mean(1) / width.mean(1), meta, draws)
+    result["pinball_original"] = describe(original_loss, meta, draws)
+    result["pinball_native"] = describe(revised_loss, meta, draws)
+    result["pinball_difference"] = describe(revised_loss - original_loss, meta, draws)
+    by_date = (
+        pd.DataFrame(
+            {"origin": meta.origin.to_numpy(), "old": original_loss, "new": revised_loss}
+        )
         .groupby("origin", sort=True)
         .mean()
     )
-    a = dat.old.to_numpy()
-    b = dat.new.to_numpy()
+    before = by_date.old.to_numpy()
+    after = by_date.new.to_numpy()
     result["pinball_relative_change"] = {
-        "mean": float(b.mean() / a.mean() - 1),
-        "ci95": np.quantile(b[inds].mean(1) / a[inds].mean(1) - 1, [0.025, 0.975]).tolist(),
+        "mean": float(after.mean() / before.mean() - 1),
+        "ci95": np.quantile(
+            after[draws].mean(1) / before[draws].mean(1) - 1, [0.025, 0.975]
+        ).tolist(),
     }
     for name, q in [("original", old), ("native", new)]:
         covered = ((y >= q[:, :, 0]) & (y <= q[:, :, 2])).mean(1)
-        result["coverage_" + name] = describe(covered, meta, inds)
+        result["coverage_" + name] = describe(covered, meta, draws)
         mae = (abs(y - q[:, :, 1]) / scale).mean(1)
-        result["mae_" + name] = describe(mae, meta, inds)
-        ws = (
+        result["mae_" + name] = describe(mae, meta, draws)
+        interval_score = (
             (q[:, :, 2] - q[:, :, 0])
             + 10 * np.maximum(q[:, :, 0] - y, 0)
             + 10 * np.maximum(y - q[:, :, 2], 0)
         )
-        result["interval_score_" + name] = describe((ws / scale).mean(1), meta, inds)
+        result["interval_score_" + name] = describe(
+            (interval_score / scale).mean(1), meta, draws
+        )
     threshold = meta.threshold.to_numpy()
     low = meta.direction.eq("lower").to_numpy()
-    ao = np.where(low, old[:, -1, 0] <= threshold, old[:, -1, 2] >= threshold)
-    an = np.where(low, new[:, -1, 0] <= threshold, new[:, -1, 2] >= threshold)
-    result["alert_flip"] = describe((ao != an).astype(float), meta, inds)
-    result["alert_original"] = float(ao.mean())
-    result["alert_native"] = float(an.mean())
+    original_alert = np.where(low, old[:, -1, 0] <= threshold, old[:, -1, 2] >= threshold)
+    revised_alert = np.where(low, new[:, -1, 0] <= threshold, new[:, -1, 2] >= threshold)
+    result["alert_flip"] = describe(
+        (original_alert != revised_alert).astype(float), meta, draws
+    )
+    result["alert_original"] = float(original_alert.mean())
+    result["alert_native"] = float(revised_alert.mean())
     result["cases"] = len(meta)
     result["origins"] = meta.origin.nunique()
     result["block_length"] = block
     return result
 
 
+def compare_gaps(forecasts, targets, windows, dataset):
+    selected = windows.dataset.eq(dataset).to_numpy()
+    meta = windows[selected]
+    block = 8 if dataset == "ETF" else 7
+    original = forecasts["0"][selected]
+    actual = targets[selected, :16]
+    comparisons = {}
+    for gap in (1, 4, 8, 15):
+        revised = forecasts[str(gap)][selected]
+        # Both end at step 16. For the full overlap, skip the missing hours on the left.
+        comparisons[str(gap)] = {
+            "terminal": pair_summary(
+                original[:, -1], revised[:, -1], actual[:, -1], meta, block
+            ),
+            "suffix": pair_summary(original[:, gap:], revised, actual[:, gap:], meta, block),
+        }
+    return comparisons
+
+
 def main():
-    meta = pd.read_csv(ROOT / "data/windows.csv")
-    target = np.load(ROOT / "data/windows.npz")["target"]
+    windows = pd.read_csv(ROOT / "data/windows.csv")
+    targets = np.load(ROOT / "data/windows.npz")["target"]
     results = {}
     for model in MODELS:
-        z = np.load(ROOT / "results" / f"gap_{model}_test_full.npz")
-        rows = z["rows"]
-        m = meta.iloc[rows]
-        y = target[rows]
         results[model] = {}
-        for ds in ["ETF", "ETTh1", "ETTh2"]:
-            ix = m.dataset.eq(ds).to_numpy()
-            mm = m[ix]
-            block = 8 if ds == "ETF" else 7
-            results[model][ds] = {}
-            for g in [1, 4, 8, 15]:
-                old = z["0"][ix]
-                new = z[str(g)][ix]
-                terminal = pair_summary(old[:, -1], new[:, -1], y[ix, 15], mm, block)
-                suffix = pair_summary(old[:, g:], new, y[ix, g:16], mm, block)
-                results[model][ds][str(g)] = {"terminal": terminal, "suffix": suffix}
-            p = results[model][ds]["8"]["terminal"]
-            print(
-                model,
-                ds,
-                "drift",
-                round(100 * p["quantile_drift_width"]["mean"], 2),
-                "width ratio",
-                round(p["width_ratio"]["mean"], 2),
-                "loss%",
-                round(100 * p["pinball_relative_change"]["mean"], 2),
-                "CI",
-                np.round(np.array(p["pinball_relative_change"]["ci95"]) * 100, 2),
-                "flips%",
-                round(100 * p["alert_flip"]["mean"], 2),
-                "cov",
-                round(p["coverage_original"]["mean"], 3),
-                round(p["coverage_native"]["mean"], 3),
-            )
+        with np.load(ROOT / "results" / f"gap_{model}_test_full.npz") as forecasts:
+            rows = forecasts["rows"]
+            test_windows = windows.iloc[rows]
+            for dataset in ["ETF", "ETTh1", "ETTh2"]:
+                comparisons = compare_gaps(forecasts, targets[rows], test_windows, dataset)
+                results[model][dataset] = comparisons
+                primary = comparisons["8"]["terminal"]
+                drift = primary["quantile_drift_width"]["mean"]
+                loss = primary["pinball_relative_change"]["mean"]
+                flips = primary["alert_flip"]["mean"]
+                print(
+                    f"{model} {dataset}: drift {drift:.2%}, loss change {loss:+.2%}, alerts changed {flips:.2%}"
+                )
     (ROOT / "results/gap_analysis.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
